@@ -60,9 +60,9 @@ namespace RentACar.Business.Concrete
 
             IResult? result = BusinessRules.Run(
                 _rentalBusinessRules.CheckIfRentDateBeforeToday(rentalAddDto.RentDate),
+                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalAddDto.CarId),
                 _rentalBusinessRules.CheckIfCustomerDrivingExperienceIsSufficient(car.Data.MinDrivingExperience, customerResult.Data.DrivingLicenseYear),
                 _rentalBusinessRules.CheckIfCustomerFindexScoreIsSufficient(car.Data.MinFindexScore, customerFindexScore),
-                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalAddDto.CarId),
                 await _rentalBusinessRules.CheckIfCarIsInMaintenanceAsync(rentalAddDto.CarId, rentalAddDto.RentDate, rentalAddDto.ReturnDate),
                 await _rentalBusinessRules.CheckIfCarAvailable(rentalAddDto.CarId, rentalAddDto.RentDate, rentalAddDto.ReturnDate)
             );

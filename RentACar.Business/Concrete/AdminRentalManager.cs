@@ -56,10 +56,10 @@ namespace RentACar.Business.Concrete
 
             IResult? result = BusinessRules.Run(
                 _rentalBusinessRules.CheckIfRentDateBeforeToday(rentalAddByAdminDto.RentDate),
+                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalAddByAdminDto.CarId),
                 _rentalBusinessRules.CheckIfCustomerDrivingExperienceIsSufficient(car.Data.MinDrivingExperience, customer.Data.DrivingLicenseYear),
                 _rentalBusinessRules.CheckIfCustomerFindexScoreIsSufficient(car.Data.MinFindexScore, customerFindexScore),
                 await _rentalBusinessRules.CheckIfCustomerExistsAsync(rentalAddByAdminDto.CustomerId),
-                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalAddByAdminDto.CarId),
                 await _rentalBusinessRules.CheckIfCarIsInMaintenanceAsync(rentalAddByAdminDto.CarId, rentalAddByAdminDto.RentDate, rentalAddByAdminDto.ReturnDate),
                 await _rentalBusinessRules.CheckIfCarAvailable(rentalAddByAdminDto.CarId, rentalAddByAdminDto.RentDate, rentalAddByAdminDto.ReturnDate)
             );
@@ -155,9 +155,9 @@ namespace RentACar.Business.Concrete
             IResult? result = BusinessRules.Run(
                 _rentalBusinessRules.CheckIfRentalIsAlreadyCompleted(existingRental.ReturnDate),
                 _rentalBusinessRules.CheckIfRentDateBeforeToday(rentalUpdateDto.RentDate),
+                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalUpdateDto.CarId),
                 _rentalBusinessRules.CheckIfCustomerDrivingExperienceIsSufficient(car.Data.MinDrivingExperience, customer.Data.DrivingLicenseYear),
                 _rentalBusinessRules.CheckIfCustomerFindexScoreIsSufficient(car.Data.MinFindexScore, customerFindexScore),
-                await _rentalBusinessRules.CheckIfCarExistsAsync(rentalUpdateDto.CarId),
                 await _rentalBusinessRules.CheckIfCarIsInMaintenanceAsync(rentalUpdateDto.CarId, rentalUpdateDto.RentDate, rentalUpdateDto.ReturnDate),
                 await _rentalBusinessRules.CheckIfCarAvailableForUpdate(rentalUpdateDto.Id, rentalUpdateDto.CarId, rentalUpdateDto.RentDate, rentalUpdateDto.ReturnDate)
             );
