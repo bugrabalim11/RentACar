@@ -1,5 +1,12 @@
-- Sıradaki Adım: Araç kiralama (Rental) akışını kurmak; CarDetailView'a "Kirala" butonu ekleyip tarih seçimi ve 
-API kiralama isteği (POST) sayfasını geliştirmek.
+Sıradaki Adım: RentalView.xaml arayüzünü ve code-behind (OnAppearing → LoadOfficesAsync) bağlantısını kurmak; MauiProgram ve AppShell rota kayıtlarını yapıp 
+CarDetailView'a "Kirala" butonu ekleyerek uçtan uca kiralama testini tamamlamak. (feat/maui-rental merge sonrası refactor/maui-base-viewmodel branch'i açılacak.)
+
+Branch: feat/maui-rental (devam ediyor)
+
+ 01.12.2026: RentalManager.AddAsync içinde araç varlık kontrolü öne alındı. MAUI tarafında RentalCreateDto, CreditCardInformationDto ve OfficeResultDto modelleri 
+ oluşturuldu. IRentalService/RentalService (PostAsJsonAsync + AuthHeaderHandler) ve IOfficeService/OfficeService yazılıp AddHttpClient ile MauiProgram.cs'ye kaydedildi.
+ RentalViewModel (QueryProperty, ofis listeleme, InvariantCulture ile dinamik TotalPrice hesabı, Fail-Fast validasyonlu RentCarAsync ve finally IsBusy koruması) 
+ tamamlandı.
 
 Branch: main (feat/maui-car-detail tamamlandi)
 
