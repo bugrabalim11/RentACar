@@ -1,8 +1,11 @@
 ﻿using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
+using RentACar.MAUI.Views;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
@@ -16,6 +19,7 @@ namespace RentACar.MAUI.ViewModels
         {
             _carService = carService;
             _dialogService = dialogService;
+            GoToRentalCommand = new Command(async () => await GoToRentalAsync());
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -23,6 +27,8 @@ namespace RentACar.MAUI.ViewModels
         private CarDetailDto? _carDetail;
         public CarDetailDto? CarDetail { get { return _carDetail; } set { _carDetail = value; OnPropertyChanged(); } }
         public ObservableCollection<string> CarImages { get; } = new();
+
+        public ICommand GoToRentalCommand { get; }
 
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
@@ -58,6 +64,13 @@ namespace RentACar.MAUI.ViewModels
             {
                 await _dialogService.ShowAlertAsync("Hata", $"Araç detayları yüklenirken hata oluştu: {ex.Message}");
             }
+        }
+
+        private async Task GoToRentalAsync()
+        {
+            if (CarDetail == null) return;
+            var priceString = CarDetail.DailyPrice.ToString(CultureInfo.InvariantCulture);
+            await Shell.Current.GoToAsync($"{nameof(RentalView)}?CarId={CarDetail.Id}&DailyPrice={priceString}");
         }
     }
 }
