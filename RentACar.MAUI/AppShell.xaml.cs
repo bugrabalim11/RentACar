@@ -8,6 +8,7 @@ namespace RentACar.MAUI
         {
             InitializeComponent();
             Routing.RegisterRoute(nameof(CarDetailView), typeof(CarDetailView));
+            Routing.RegisterRoute(nameof(RentalView), typeof(RentalView));
         }
     }
 }

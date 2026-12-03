@@ -88,6 +88,13 @@
                     <Label Text="{Binding CarDetail.MinFindexScore, StringFormat='Minimum Findeks Puanı: {0}'}"/>
                 </VerticalStackLayout>
             </Border>
+            
+            <Button Text="Bu Aracı Kirala"
+                    Command="{Binding GoToRentalCommand}"
+                    HeightRequest="50"
+                    CornerRadius="8"
+                    BackgroundColor="#2b3c5a"
+                    TextColor="White"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -47,6 +47,31 @@ namespace RentACar.MAUI
 #endif
                return handler;
            });
+           builder.Services.AddHttpClient<IRentalService, RentalService>(client =>
+           {
+               client.BaseAddress = new Uri("https://10.0.2.2:7085/");
+           })
+          .AddHttpMessageHandler<Handlers.AuthHeaderHandler>()
+          .ConfigurePrimaryHttpMessageHandler(() =>
+          {
+              var handler = new HttpClientHandler();
+#if DEBUG
+              handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+#endif
+              return handler;
+          });
+          builder.Services.AddHttpClient<IOfficeService, OfficeService>(client =>
+          {
+              client.BaseAddress = new Uri("https://10.0.2.2:7085/");
+          })
+          .ConfigurePrimaryHttpMessageHandler(() =>
+          {
+              var handler = new HttpClientHandler();
+#if DEBUG
+              handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+#endif
+              return handler;
+          });
 
             builder.Services.AddTransient<Handlers.AuthHeaderHandler>();
             builder.Services.AddTransient<ViewModels.LoginViewModel>();
@@ -55,6 +80,8 @@ namespace RentACar.MAUI
             builder.Services.AddTransient<Views.DashboardView>();
             builder.Services.AddTransient<ViewModels.CarDetailViewModel>();
             builder.Services.AddTransient<Views.CarDetailView>();
+            builder.Services.AddTransient<ViewModels.RentalViewModel>();
+            builder.Services.AddTransient<Views.RentalView>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
 
