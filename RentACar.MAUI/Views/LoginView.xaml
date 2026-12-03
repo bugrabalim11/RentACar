@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
+             x:DataType="vm:LoginViewModel"
              x:Class="RentACar.MAUI.Views.LoginView"
              Title="LoginView">
 
@@ -19,10 +21,14 @@
 
         <Button Text="Giriş Yap"
                 Command="{Binding LoginCommand}"
+                IsEnabled="{Binding IsNotBusy}"
                 CornerRadius="8"
                 BackgroundColor="#2b3c5a"
                 TextColor="White"/>
-
+        <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           HorizontalOptions="Center"
+                           Color="#2b3c5a"/>
     </VerticalStackLayout>
 </ContentPage>
 
