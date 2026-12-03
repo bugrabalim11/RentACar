@@ -6,11 +6,10 @@ using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
-    public class DashboardViewModel
+    public class DashboardViewModel: BaseViewModel
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
-        public ICommand SelectCarCommand { get; }
 
         public DashboardViewModel(ICarService carService, IDialogService dialogService)
         {
@@ -18,12 +17,15 @@ namespace RentACar.MAUI.ViewModels
             _dialogService = dialogService;
             SelectCarCommand = new Command<CarResultDto>(async (car) => await GoToCarDetailAsync(car));
         }
+        public ICommand SelectCarCommand { get; }
         public ObservableCollection<CarResultDto> Cars { get; } = new();
 
         public async Task LoadCarsAsync()
         {
+            if(IsBusy) return;
             try
             {
+                IsBusy = true;
                 var carList = await _carService.GetAllCarsAsync();
 
                 Cars.Clear();
@@ -35,6 +37,10 @@ namespace RentACar.MAUI.ViewModels
             catch (Exception ex)
             {
                 await _dialogService.ShowAlertAsync("Hata", $"Araçlar yüklenirken bir sorun oluştu: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
 

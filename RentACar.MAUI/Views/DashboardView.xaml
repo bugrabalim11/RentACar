@@ -3,67 +3,74 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:RentACar.MAUI.Models"
-             xmlns:viewmodels="clr-namespace:RentACar.MAUI.ViewModels"  
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"  
+             x:DataType="vm:DashboardViewModel"
              x:Class="RentACar.MAUI.Views.DashboardView"
              Title="Kiralanabilir Araçlar"
              BackgroundColor="#F5F5F5">
 
-    <CollectionView ItemsSource="{Binding Cars}" Margin="15">
-        <CollectionView.ItemsLayout>
-            <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
-        </CollectionView.ItemsLayout>
+    <Grid>
+        <CollectionView ItemsSource="{Binding Cars}" Margin="15">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
 
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="models:CarResultDto">
-                <Border StrokeShape="RoundRectangle 12"
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CarResultDto">
+                    <Border StrokeShape="RoundRectangle 12"
                         Stroke="#E0E0E0"
                         BackgroundColor="White"
                         Padding="15">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
                             x:DataType="{x:Null}"
                             Command="{Binding Source={x:Reference DashboardPage}, Path=BindingContext.SelectCarCommand}"
                             CommandParameter="{Binding .}"/>
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="6">
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
 
-                        <Border StrokeShape="RoundRectangle 8"
+                            <Border StrokeShape="RoundRectangle 8"
                                 StrokeThickness="0"
                                 HeightRequest="180">
-                            <Image Source="{Binding FullImageUrl}"
+                                <Image Source="{Binding FullImageUrl}"
                                 Aspect="AspectFill" />
-                        </Border>
+                            </Border>
 
-                        <HorizontalStackLayout Spacing="6">
-                            <Label Text="{Binding BrandName}"
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="{Binding BrandName}"
                                    FontSize="18"    
                                    FontAttributes="Bold"
                                    TextColor="#1A1A1A" />
-                            <Label Text="{Binding ModelName}"
+                                <Label Text="{Binding ModelName}"
                                    FontSize="18"
                                    FontAttributes="Bold"
                                    TextColor="#4A4A4A" />
-                        </HorizontalStackLayout>
+                            </HorizontalStackLayout>
 
-                        <HorizontalStackLayout Spacing="15">
-                            <Label Text="{Binding Plate, StringFormat='Plaka: {0}'}"
+                            <HorizontalStackLayout Spacing="15">
+                                <Label Text="{Binding Plate, StringFormat='Plaka: {0}'}"
                                    FontSize="13"
                                    TextColor="Gray" />
-                            <Label Text="{Binding Kilometer, StringFormat='{0:N0} km'}"
+                                <Label Text="{Binding Kilometer, StringFormat='{0:N0} km'}"
                                    FontSize="13"
                                    TextColor="Gray" />
-                        </HorizontalStackLayout>
+                            </HorizontalStackLayout>
 
-                        <Label Text="{Binding DailyPrice, StringFormat='{0:N0} ₺ / Gün'}"
+                            <Label Text="{Binding DailyPrice, StringFormat='{0:N0} ₺ / Gün'}"
                                FontSize="16"
                                FontAttributes="Bold"
                                TextColor="#2E7D32"
                                HorizontalOptions="End" />
 
-                    </VerticalStackLayout>
-                </Border>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-    </CollectionView>
-
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center"
+                           Color="#2b3c5a"/>
+    </Grid>
 </ContentPage>

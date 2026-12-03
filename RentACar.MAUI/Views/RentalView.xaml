@@ -1,8 +1,8 @@
 <ContentPage BackgroundColor="#F5F5F5"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
              xmlns:models="clr-namespace:RentACar.MAUI.Models"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
              x:DataType="vm:RentalViewModel"
              x:Class="RentACar.MAUI.Views.RentalView"
              Title="Araç Kiralama">
@@ -41,7 +41,7 @@
                 <VerticalStackLayout Spacing="6">
                     <Entry Text="{Binding CardHolderName}" Placeholder="Müşteri Adı" />
                     <Entry Keyboard="Numeric" MaxLength="16" Text="{Binding CardNumber}" Placeholder="Kart Numarası" />
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" RowSpacing="10">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" >
                         <Entry Grid.Column="0" Keyboard="Numeric" MaxLength="2" Text="{Binding ExpireMonth}" Placeholder="Ay (AA)" />
                         <Entry Grid.Column="1" Keyboard="Numeric" MaxLength="4" Text="{Binding ExpireYear}" Placeholder="Yıl (YYYY)" />
                         <Entry Grid.Column="2" Keyboard="Numeric" MaxLength="3" Text="{Binding CVV}" Placeholder="CVV" />
@@ -54,10 +54,17 @@
                     Padding="15">
                 <VerticalStackLayout Spacing="6">
                     <Label FontSize="18" FontAttributes="Bold" Text="{Binding TotalPrice, StringFormat='Toplam Tutar: {0:N2} ₺'}" />
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       HorizontalOptions="Center"
+                                       Color="#2b3c5a"/>
                     <Button Text="Ödemeyi Tamamla ve Kirala"
                             Command="{Binding RentCarCommand}"
-                            IsEnabled="{Binding IsNotBusy}" />
+                            IsEnabled="{Binding IsNotBusy}"
+                            HeightRequest="50"
+                            CornerRadius="8"
+                            BackgroundColor="#2b3c5a"
+                            TextColor="White"/>
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

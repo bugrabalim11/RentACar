@@ -1,16 +1,14 @@
 ﻿using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
     [QueryProperty(nameof(CarId), "CarId")]
     [QueryProperty(nameof(DailyPrice), "DailyPrice")]
-    public class RentalViewModel : INotifyPropertyChanged
+    public class RentalViewModel : BaseViewModel
     {
         private readonly IRentalService _rentalService;
         private readonly IOfficeService _officeService;
@@ -41,15 +39,6 @@ namespace RentACar.MAUI.ViewModels
         public string CVV { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
         public int ExpireMonth { get; set { field = value; OnPropertyChanged(); } }
         public int ExpireYear { get; set { field = value; OnPropertyChanged(); } }
-
-        public bool IsBusy { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsNotBusy)); } }
-        public bool IsNotBusy => !IsBusy;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
 
         private async Task RentCarAsync()
         {
@@ -109,8 +98,10 @@ namespace RentACar.MAUI.ViewModels
         }
         public async Task LoadOfficesAsync()
         {
+            if(IsBusy) return;
             try
             {
+                IsBusy= true;
                 var officesResponse = await _officeService.GetAllOfficesAsync();
                 if (!officesResponse.Success || officesResponse.Data == null)
                 {
@@ -126,6 +117,10 @@ namespace RentACar.MAUI.ViewModels
             catch (Exception ex)
             {
                 await _dialogService.ShowAlertAsync("Hata", $"Ofisler yüklenirken hata oluştu: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
 
