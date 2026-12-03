@@ -42,7 +42,8 @@ namespace RentACar.MAUI.ViewModels
         public int ExpireMonth { get; set { field = value; OnPropertyChanged(); } }
         public int ExpireYear { get; set { field = value; OnPropertyChanged(); } }
 
-        public bool IsBusy { get; set { field = value; OnPropertyChanged(); } }
+        public bool IsBusy { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsNotBusy)); } }
+        public bool IsNotBusy => !IsBusy;
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
