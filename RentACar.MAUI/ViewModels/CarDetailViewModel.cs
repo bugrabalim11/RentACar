@@ -2,15 +2,13 @@
 using RentACar.MAUI.Services.Abstract;
 using RentACar.MAUI.Views;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
     [QueryProperty(nameof(CarId), "CarId")]
-    public class CarDetailViewModel : INotifyPropertyChanged
+    public class CarDetailViewModel : BaseViewModel
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
@@ -21,24 +19,18 @@ namespace RentACar.MAUI.ViewModels
             _dialogService = dialogService;
             GoToRentalCommand = new Command(async () => await GoToRentalAsync());
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        public int CarId { get; set { field = value; _ = LoadCarDetailsAsync(value); } }
-        private CarDetailDto? _carDetail;
-        public CarDetailDto? CarDetail { get { return _carDetail; } set { _carDetail = value; OnPropertyChanged(); } }
-        public ObservableCollection<string> CarImages { get; } = new();
-
         public ICommand GoToRentalCommand { get; }
 
-        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+        public int CarId { get; set { field = value; _ = LoadCarDetailsAsync(value); } }
+        public CarDetailDto? CarDetail { get;  set { field = value; OnPropertyChanged(); } }
+        public ObservableCollection<string> CarImages { get; } = new();
 
         public async Task LoadCarDetailsAsync(int carId)
         {
+            if (IsBusy) return;
             try
             {
+                IsBusy = true;
                 var carDetails = await _carService.GetCarDetailAsync(carId);
                 if (!carDetails.Success || carDetails.Data == null)
                 {
@@ -63,6 +55,10 @@ namespace RentACar.MAUI.ViewModels
             catch (Exception ex)
             {
                 await _dialogService.ShowAlertAsync("Hata", $"Araç detayları yüklenirken hata oluştu: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
 

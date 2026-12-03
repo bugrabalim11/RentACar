@@ -4,10 +4,7 @@ using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
-    /// <summary>
-    /// Giriş ekranının veri bağlamalarını ve kimlik doğrulama akışını yönetir.
-    /// </summary>
-    public class LoginViewModel
+    public class LoginViewModel: BaseViewModel
     {
         private readonly IAuthService _authService;
         private readonly IDialogService _dialogService;
@@ -18,16 +15,14 @@ namespace RentACar.MAUI.ViewModels
             _dialogService = dialogService;
             LoginCommand = new Command(async () => await PerformLoginAsync());
         }
+        public ICommand LoginCommand { get; }
 
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
-        public ICommand LoginCommand { get; }
 
-        /// <summary>
-        /// Kullanıcı bilgilerini doğrulayıp API üzerinden giriş yapar ve dönen token'ı saklar.
-        /// </summary>
         private async Task PerformLoginAsync()
         {
+            if(IsBusy) return;
             if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
             {
                 await _dialogService.ShowAlertAsync("Uyarı", "Lütfen e-posta ve şifre alanlarını doldurunuz!");
@@ -42,6 +37,7 @@ namespace RentACar.MAUI.ViewModels
 
             try
             {
+                IsBusy = true;
                 var responseDto = await _authService.LoginAsync(requestDto);
                 if (responseDto != null)
                 {
@@ -63,6 +59,10 @@ namespace RentACar.MAUI.ViewModels
             catch (Exception ex)
             {
                 await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay:{ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
     }
