@@ -1,7 +1,14 @@
-Sıradaki Adım: refactor/maui-base-viewmodel branch'i açıp tüm ViewModel'lerdeki ortak INotifyPropertyChanged ve 
-IsBusy/IsNotBusy altyapısını BaseViewModel çatısı altında toplamak.
+Sıradaki Adım: feat/maui-guest-auth-flow branch'i ile uygulamayı misafir modunda (direkt DashboardView) başlatmak, 
+kiralamada giriş kontrolü (Auth Guard) eklemek ve Hesabım / Giriş-Kayıt akışını kurmak.
 
-Branch: main (feat/maui-rental tamamlandı)
+Branch: main (refactor/maui-base-viewmodel tamamlandı)
+
+ 03.12.2026 (Refactor): Tüm ViewModel'lerdeki ortak INotifyPropertyChanged ve IsBusy/IsNotBusy altyapısı 
+ abstract BaseViewModel sınıfında toplandı. Login, Dashboard, CarDetail ve Rental ViewModel'leri BaseViewModel'den miras alacak şekilde
+ sadeleştirildi; tüm asenkron API çağrılarına if (IsBusy) return bariyeri ve try/catch/finally kilidi eklendi. 
+ 4 XAML ekranı (LoginView, DashboardView, CarDetailView, RentalView) Compiled Bindings (xmlns:vm + x:DataType), 
+ tema uyumlu ActivityIndicator (#2b3c5a), Grid overlay ve IsNotBusy kilitleriyle standartlaştırıldı. 
+ Emülatörde tüm ekran geçişleri test edilip doğrulandı.
 
  03.12.2026: RentalView.xaml (ofis Picker, tarih DatePicker, 3 sütunlu kart Grid'i, canlı TotalPrice ve 
  IsNotBusy kilitli buton) ve RentalView.xaml.cs (OnAppearing → LoadOfficesAsync) tamamlandı. MauiProgram.cs DI 
