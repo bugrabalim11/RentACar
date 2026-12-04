@@ -84,6 +84,7 @@ namespace RentACar.MAUI
             builder.Services.AddTransient<Views.RentalView>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
+            builder.Services.AddSingleton<ITokenService, TokenService>();
 
             return builder.Build();
         }
