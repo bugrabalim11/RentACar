@@ -42,14 +42,7 @@ namespace RentACar.MAUI.ViewModels
                 if (responseDto != null)
                 {
                     await SecureStorage.Default.SetAsync("AuthToken", responseDto.Token);
-
-                    MainThread.BeginInvokeOnMainThread(() =>
-                    {
-                        if (Application.Current?.Windows.Count > 0)
-                        {
-                            Application.Current?.Windows[0].Page = new AppShell();
-                        }
-                    });
+                    await Shell.Current.GoToAsync("..");
                 }
                 else
                 {

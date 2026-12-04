@@ -22,7 +22,7 @@ namespace RentACar.MAUI.ViewModels
         public ICommand GoToRentalCommand { get; }
 
         public int CarId { get; set { field = value; _ = LoadCarDetailsAsync(value); } }
-        public CarDetailDto? CarDetail { get;  set { field = value; OnPropertyChanged(); } }
+        public CarDetailDto? CarDetail { get; set { field = value; OnPropertyChanged(); } }
         public ObservableCollection<string> CarImages { get; } = new();
 
         public async Task LoadCarDetailsAsync(int carId)
@@ -65,6 +65,13 @@ namespace RentACar.MAUI.ViewModels
         private async Task GoToRentalAsync()
         {
             if (CarDetail == null) return;
+            var token = await SecureStorage.Default.GetAsync("AuthToken");
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await _dialogService.ShowAlertAsync("Giriş Gerekli", "Araç kiralayabilemek için giriş yapmalısınız.");
+                await Shell.Current.GoToAsync(nameof(LoginView));
+                return;
+            }
             var priceString = CarDetail.DailyPrice.ToString(CultureInfo.InvariantCulture);
             await Shell.Current.GoToAsync($"{nameof(RentalView)}?CarId={CarDetail.Id}&DailyPrice={priceString}");
         }
