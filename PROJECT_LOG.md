@@ -1,7 +1,16 @@
-Sıradaki Adım: feat/maui-guest-auth-flow branch'i ile uygulamayı misafir modunda (direkt DashboardView) başlatmak, 
-kiralamada giriş kontrolü (Auth Guard) eklemek ve Hesabım / Giriş-Kayıt akışını kurmak.
+Sıradaki Adım: LoginViewModel, CarDetailViewModel ve AuthHeaderHandler sınıflarını ITokenService'e bağlayarak doğrudan 
+SecureStorage bağımlılıklarını kaldırmak, ardından RegisterView (Kayıt Ol) akışını kurmak.
 
-Branch: main (refactor/maui-base-viewmodel tamamlandı)
+---> Branch: feat/maui-guest-auth-flow (Devam Ediyor) <---
+
+ 04.12.2026: Uygulama başlangıcı App.xaml.cs üzerinden doğrudan AppShell (DashboardView) açılacak şekilde misafir moduna geçirildi; 
+ LoginView rotası AppShell.xaml.cs'ye eklendi ve Transient kaydı doğrulandı. CarDetailViewModel.GoToRentalAsync içine Auth Guard eklendi, 
+ LoginViewModel giriş sonrası uygulamayı yeniden başlatmak yerine ".." ile önceki sayfaya dönecek şekilde güncellendi ve 
+ emülatörde uçtan uca test edildi. Token saklama ve süre yönetimini merkezileştirmek için 
+ ITokenService ve TokenService (UTC ISO-8601 "O" formatı, 30 saniye güvenlik payı, süresi dolan token'ı otomatik temizleme) 
+ yazılıp MauiProgram.cs'ye Singleton olarak kaydedildi.
+
+---> Branch: master (refactor/maui-base-viewmodel tamamlandı) <---
 
  03.12.2026 (Refactor): Tüm ViewModel'lerdeki ortak INotifyPropertyChanged ve IsBusy/IsNotBusy altyapısı 
  abstract BaseViewModel sınıfında toplandı. Login, Dashboard, CarDetail ve Rental ViewModel'leri BaseViewModel'den miras alacak şekilde
@@ -10,18 +19,20 @@ Branch: main (refactor/maui-base-viewmodel tamamlandı)
  tema uyumlu ActivityIndicator (#2b3c5a), Grid overlay ve IsNotBusy kilitleriyle standartlaştırıldı. 
  Emülatörde tüm ekran geçişleri test edilip doğrulandı.
 
+---> Branch: master (feat/maui-rental tamamlandı) <---
+
  03.12.2026: RentalView.xaml (ofis Picker, tarih DatePicker, 3 sütunlu kart Grid'i, canlı TotalPrice ve 
  IsNotBusy kilitli buton) ve RentalView.xaml.cs (OnAppearing → LoadOfficesAsync) tamamlandı. MauiProgram.cs DI 
  ve AppShell rota kayıtları yapıldı. CarDetailViewModel'e InvariantCulture destekli GoToRentalCommand ve 
  CarDetailView'a "Bu Aracı Kirala" butonu eklendi. Android emülatör üzerinden uçtan uca canlı test yapılarak PostgreSQL Rentals ve
  Payments tablolarına hatasız kayıt düşüldüğü doğrulandı.
 
- 01.12.2026: RentalManager.AddAsync içinde araç varlık kontrolü öne alındı. MAUI tarafında RentalCreateDto, CreditCardInformationDto ve OfficeResultDto modelleri 
+ 01.12.2026: RentalManager.AddAsync içinde araç varlık kontrolü öne alındı. MAUI tarafında RentalCreateDto, CreditCardInformationDto veOfficeResultDto modelleri 
  oluşturuldu. IRentalService/RentalService (PostAsJsonAsync + AuthHeaderHandler) ve IOfficeService/OfficeService yazılıp AddHttpClient ile MauiProgram.cs'ye kaydedildi.
  RentalViewModel (QueryProperty, ofis listeleme, InvariantCulture ile dinamik TotalPrice hesabı, Fail-Fast validasyonlu RentCarAsync ve finally IsBusy koruması) 
  tamamlandı.
 
-Branch: main (feat/maui-car-detail tamamlandi)
+---> Branch: master (feat/maui-car-detail tamamlandi) <---
 
  28.11.2026: CarDetailViewModel (INotifyPropertyChanged, QueryProperty ve 10.0.2.2 resim URL dönüşümü) yazıldı. 
  DashboardView'dan CarDetailView'a navigasyon bağlandı (x:Reference ile geri dönüşteki NullReferenceException çözüldü). 
