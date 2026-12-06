@@ -1,12 +1,14 @@
-Sıradaki Adım: Register (Kayıt Ol) akışını (RegisterRequestDto, IAuthService.RegisterAsync, RegisterViewModel, RegisterView) ve 
-LoginView ↔ RegisterView geçişini tamamlayıp feat/maui-guest-auth-flow branch'ini kapatmak.
+Sıradaki Adım: RegisterViewModel, RegisterView.xaml, MauiProgram.cs DI/rota kayıtları ve LoginView ↔ RegisterView geçişini tamamlayıp 
+uçtan uca test ederek feat/maui-guest-auth-flow branch'ini kapatmak.
 
 ---> Branch: feat/maui-guest-auth-flow (Devam Ediyor) <---
 
  06.12.2026: LoginViewModel, CarDetailViewModel ve AuthHeaderHandler sınıfları Constructor Injection ile ITokenService'e bağlanarak 
  doğrudan SecureStorage bağımlılıkları kaldırıldı. AuthHeaderHandler içine 401 Unauthorized yanıtında token'ı otomatik temizleyen 
- kalkan eklendi ve XML dokümantasyonu güncellendi. Android emülatörde token kaydetme ("O" UTC formatı), geçerlilik kontrolü ve 
- korumalı kiralama geçişi uçtan uca test edilip doğrulandı.
+ kalkan eklendi ve XML dokümantasyonu güncellendi; emülatörde uçtan uca test edildi. Ardından kayıt akışının altyapısı için 
+ RegisterRequestDto ve ErrorDetails modelleri oluşturuldu; IAuthService ve AuthService içine PostAsJsonAsync/ReadFromJsonAsync tabanlı 
+ RegisterAsync metodu ile backend ValidationErrors/Message yanıtlarını ayrıştıran, hedefli (JsonException / NotSupportedException)
+ hata yakalamalı private ReadErrorMessageAsync yardımcısı eklendi ve build doğrulandı.
 
  04.12.2026: Uygulama başlangıcı App.xaml.cs üzerinden doğrudan AppShell (DashboardView) açılacak şekilde misafir moduna geçirildi; 
  LoginView rotası AppShell.xaml.cs'ye eklendi ve Transient kaydı doğrulandı. CarDetailViewModel.GoToRentalAsync içine Auth Guard eklendi, 
