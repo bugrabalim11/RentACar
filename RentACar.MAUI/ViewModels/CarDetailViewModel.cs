@@ -12,11 +12,13 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
+        private readonly ITokenService _tokenService;
 
-        public CarDetailViewModel(ICarService carService, IDialogService dialogService)
+        public CarDetailViewModel(ICarService carService, IDialogService dialogService, ITokenService tokenService)
         {
             _carService = carService;
             _dialogService = dialogService;
+            _tokenService = tokenService;
             GoToRentalCommand = new Command(async () => await GoToRentalAsync());
         }
         public ICommand GoToRentalCommand { get; }
@@ -65,10 +67,9 @@ namespace RentACar.MAUI.ViewModels
         private async Task GoToRentalAsync()
         {
             if (CarDetail == null) return;
-            var token = await SecureStorage.Default.GetAsync("AuthToken");
-            if (string.IsNullOrWhiteSpace(token))
+            if (!await _tokenService.IsAuthenticatedAsync())
             {
-                await _dialogService.ShowAlertAsync("Giriş Gerekli", "Araç kiralayabilemek için giriş yapmalısınız.");
+                await _dialogService.ShowAlertAsync("Giriş Gerekli", "Araç kiralayabilmek için giriş yapmalısınız.");
                 await Shell.Current.GoToAsync(nameof(LoginView));
                 return;
             }
