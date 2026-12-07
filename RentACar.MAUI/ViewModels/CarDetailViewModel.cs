@@ -12,17 +12,19 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
+        private readonly ITokenService _tokenService;
 
-        public CarDetailViewModel(ICarService carService, IDialogService dialogService)
+        public CarDetailViewModel(ICarService carService, IDialogService dialogService, ITokenService tokenService)
         {
             _carService = carService;
             _dialogService = dialogService;
+            _tokenService = tokenService;
             GoToRentalCommand = new Command(async () => await GoToRentalAsync());
         }
         public ICommand GoToRentalCommand { get; }
 
         public int CarId { get; set { field = value; _ = LoadCarDetailsAsync(value); } }
-        public CarDetailDto? CarDetail { get;  set { field = value; OnPropertyChanged(); } }
+        public CarDetailDto? CarDetail { get; set { field = value; OnPropertyChanged(); } }
         public ObservableCollection<string> CarImages { get; } = new();
 
         public async Task LoadCarDetailsAsync(int carId)
@@ -65,6 +67,12 @@ namespace RentACar.MAUI.ViewModels
         private async Task GoToRentalAsync()
         {
             if (CarDetail == null) return;
+            if (!await _tokenService.IsAuthenticatedAsync())
+            {
+                await _dialogService.ShowAlertAsync("Giriş Gerekli", "Araç kiralayabilmek için giriş yapmalısınız.");
+                await Shell.Current.GoToAsync(nameof(LoginView));
+                return;
+            }
             var priceString = CarDetail.DailyPrice.ToString(CultureInfo.InvariantCulture);
             await Shell.Current.GoToAsync($"{nameof(RentalView)}?CarId={CarDetail.Id}&DailyPrice={priceString}");
         }

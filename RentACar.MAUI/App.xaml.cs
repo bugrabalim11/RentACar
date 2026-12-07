@@ -2,18 +2,15 @@
 {
     public partial class App : Application
     {
-        private readonly Views.LoginView _loginView;
-        public App(Views.LoginView loginView)
+        public App()
         {
             InitializeComponent();
-            _loginView = loginView;
         }
 
 # pragma warning disable CA1416
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            // TODO: MVP tamamlandığında Misafir Modu (Guest-First) başlangıç sayfası AppShell yapılacak.
-            return new Window(_loginView);
+            return new Window(new AppShell());
         }
 # pragma warning restore CA1416
     }

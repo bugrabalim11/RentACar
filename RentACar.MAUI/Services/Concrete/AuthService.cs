@@ -1,5 +1,6 @@
 ﻿using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -32,6 +33,43 @@ namespace RentACar.MAUI.Services.Concrete
             }
 
             return null;
+        }
+
+        public async Task<ApiResponse<TokenResponseDto>> RegisterAsync(RegisterRequestDto registerRequestDto)
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/auths/register", registerRequestDto);
+            if (response.IsSuccessStatusCode)
+            {
+                var tokenData = await response.Content.ReadFromJsonAsync<TokenResponseDto>();
+                if (tokenData != null)
+                {
+                    return new ApiResponse<TokenResponseDto> { Success = true, Data = tokenData };
+                }
+                return new ApiResponse<TokenResponseDto> { Success = false, Message = "Sunucudan geçersiz yanıt alındı." };
+            }
+            var errorMessage = await ReadErrorMessageAsync(response, "Kayıt işlemi başarısız oldu.");
+            return new ApiResponse<TokenResponseDto> { Success = false, Message = errorMessage };
+        }
+
+        private async Task<string> ReadErrorMessageAsync(HttpResponseMessage response, string fallbackMessage)
+        {
+            try
+            {
+                var errorDetails = await response.Content.ReadFromJsonAsync<ErrorDetails>();
+                if (errorDetails?.ValidationErrors != null && errorDetails.ValidationErrors.Any())
+                {
+                    return string.Join(Environment.NewLine, errorDetails.ValidationErrors);
+                }
+                if (!string.IsNullOrWhiteSpace(errorDetails?.Message))
+                {
+                    return errorDetails.Message;
+                }
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException)
+            {
+                return fallbackMessage;
+            }
+            return fallbackMessage;
         }
     }
 }

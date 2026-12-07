@@ -4,7 +4,7 @@
              xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
              x:DataType="vm:LoginViewModel"
              x:Class="RentACar.MAUI.Views.LoginView"
-             Title="LoginView">
+             Title="Giriş Yap">
 
     <VerticalStackLayout Padding="20" Spacing="15" VerticalOptions="Center">
 
@@ -13,7 +13,7 @@
         <Entry Placeholder="E-posta adresiniz" 
                Text="{Binding Email}"
                Keyboard="Email" />
-        
+
         <Entry Placeholder="Şifreniz" 
                Text="{Binding Password}"
                IsPassword="True"
@@ -25,10 +25,15 @@
                 CornerRadius="8"
                 BackgroundColor="#2b3c5a"
                 TextColor="White"/>
+        <Button Text="Hesabınız yok mu? Kayıt Ol"
+                Command="{Binding GoToRegisterCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                BackgroundColor="Transparent"
+                TextColor="#2b3c5a"/>
         <ActivityIndicator IsRunning="{Binding IsBusy}" 
-                           IsVisible="{Binding IsBusy}" 
-                           HorizontalOptions="Center"
-                           Color="#2b3c5a"/>
+                   IsVisible="{Binding IsBusy}" 
+                   HorizontalOptions="Center"
+                   Color="#2b3c5a"/>
     </VerticalStackLayout>
 </ContentPage>
 
