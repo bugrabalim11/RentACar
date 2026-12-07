@@ -1,7 +1,10 @@
-Sıradaki Adım: RegisterViewModel, RegisterView.xaml, MauiProgram.cs DI/rota kayıtları ve LoginView ↔ RegisterView geçişini tamamlayıp 
-uçtan uca test ederek feat/maui-guest-auth-flow branch'ini kapatmak.
+Sıradaki Adım: Kullanıcı profili / aktif kiralamalarım ve Çıkış Yap (Logout) akışını tasarlamak.
 
----> Branch: feat/maui-guest-auth-flow (Devam Ediyor) <---
+---> Branch: master (feat/maui-guest-auth-flow tamamlandı)  <---
+
+ 07.12.2026: RegisterViewModel (otomatik giriş ve "../.." göreceli navigasyon), ScrollView destekli RegisterView.xaml arayüzü, 
+ LoginView ↔ RegisterView geçiş komutu (GoToRegisterCommand), AppShell rota kaydı ve MauiProgram.cs Transient DI kayıtları tamamlandı. 
+ Android emülatör üzerinden uçtan uca test edilip yeni kullanıcının PostgreSQL veritabanına eklendiği doğrulandı.
 
  06.12.2026: LoginViewModel, CarDetailViewModel ve AuthHeaderHandler sınıfları Constructor Injection ile ITokenService'e bağlanarak 
  doğrudan SecureStorage bağımlılıkları kaldırıldı. AuthHeaderHandler içine 401 Unauthorized yanıtında token'ı otomatik temizleyen 
