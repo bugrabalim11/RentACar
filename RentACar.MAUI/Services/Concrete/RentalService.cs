@@ -22,9 +22,41 @@ namespace RentACar.MAUI.Services.Concrete
                 return new ApiResponse<int> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<int>>();
-            if(responseJson == null)
+            if (responseJson == null)
             {
                 return new ApiResponse<int> { Success = false, Message = "Sunucudan veri çekilemedi." };
+            }
+            return responseJson;
+        }
+
+        public async Task<ApiResponse<RentalDetailDto>> GetMyRentalByIdAsync(int id)
+        {
+            var response = await _httpClient.GetAsync($"api/rentals/my-rentals/{id}");
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = await response.Content.ReadAsStringAsync();
+                return new ApiResponse<RentalDetailDto> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+            }
+            var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<RentalDetailDto>>();
+            if (responseJson == null)
+            {
+                return new ApiResponse<RentalDetailDto> { Success = false, Message = "Sunucudan veri çekilemedi." };
+            }
+            return responseJson;
+        }
+
+        public async Task<ApiResponse<List<RentalResultDto>>> GetMyRentalsAsync()
+        {
+            var response = await _httpClient.GetAsync("api/rentals/my-rentals");
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = await response.Content.ReadAsStringAsync();
+                return new ApiResponse<List<RentalResultDto>> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+            }
+            var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<List<RentalResultDto>>>();
+            if (responseJson == null)
+            {
+                return new ApiResponse<List<RentalResultDto>> { Success = false, Message = "Sunucudan veri çekilemedi." };
             }
             return responseJson;
         }
