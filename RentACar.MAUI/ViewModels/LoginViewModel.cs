@@ -1,5 +1,6 @@
 ﻿using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
+using RentACar.MAUI.Views;
 using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
@@ -16,8 +17,10 @@ namespace RentACar.MAUI.ViewModels
             _dialogService = dialogService;
             _tokenService = tokenService;
             LoginCommand = new Command(async () => await PerformLoginAsync());
+            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(RegisterView)));
         }
         public ICommand LoginCommand { get; }
+        public ICommand GoToRegisterCommand { get; }
 
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;

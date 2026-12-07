@@ -4,9 +4,9 @@ namespace RentACar.MAUI.Views;
 
 public partial class LoginView : ContentPage
 {
-    public LoginView(LoginViewModel loıginViewModel)
+    public LoginView(LoginViewModel loginViewModel)
     {
         InitializeComponent();
-        BindingContext = loıginViewModel;
+        BindingContext = loginViewModel;
     }
 }
