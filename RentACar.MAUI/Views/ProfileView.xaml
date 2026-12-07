@@ -1,0 +1,56 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
+             xmlns:models="clr-namespace:RentACar.MAUI.Models"
+             x:DataType="vm:ProfileViewModel"
+             x:Class="RentACar.MAUI.Views.ProfileView"
+             Title="Profilim">
+    <Grid Padding="20">
+
+        <VerticalStackLayout IsVisible="{Binding IsGuest}" Spacing="15" VerticalOptions="Center">
+            <Label Text="Kiralamalarınızı görmek ve yönetmek için giriş yapmalısınız."
+                   HorizontalTextAlignment="Center"
+                   FontSize="16" />
+            <Button Text="Giriş Yap"
+                    Command="{Binding GoToLoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#2b3c5a"
+                    TextColor="White"
+                    CornerRadius="8" />
+        </VerticalStackLayout>
+
+        <Grid IsVisible="{Binding IsLoggedIn}" RowDefinitions="Auto,*,Auto" RowSpacing="15">
+
+            <Label Grid.Row="0" Text="Kiralamalarım" FontSize="22" FontAttributes="Bold"/>
+
+            <CollectionView Grid.Row="1" EmptyView="Henüz kiralamanız bulunmamaktadır." ItemsSource="{Binding MyRentals}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:RentalResultDto">
+                        <Border Margin="0,0,0,10" Padding="15" StrokeShape="RoundRectangle 10" >
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding BrandName, StringFormat='Marka: {0}'}" />
+                                <Label Text="{Binding ModelName, StringFormat='Model: {0}'}" />
+                                <Label Text="{Binding RentDate, StringFormat='Kiralama Tarihi: {0:dd.MM.yyyy}'}" />
+                                <Label Text="{Binding ReturnDate, TargetNullValue='Dönüş Tarihi: Devam Ediyor',StringFormat='Dönüş Tarihi: {0:dd.MM.yyyy}'}" />
+                                <Label Text="{Binding TotalAmount, StringFormat='Toplam Tutar: {0:C0}'}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button Grid.Row="2"
+                    Text="Çıkış Yap"
+                    Command="{Binding GoToLogoutCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#c0392b"
+                    TextColor="White"
+                    CornerRadius="8" />
+        </Grid>
+        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                   IsVisible="{Binding IsBusy}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   Color="#2b3c5a"/>
+    </Grid>
+</ContentPage>

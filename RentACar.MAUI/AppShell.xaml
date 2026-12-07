@@ -12,6 +12,10 @@
         Title="Araçlar"
         ContentTemplate="{DataTemplate Views:DashboardView}"
         Route="DashboardView" />
+        <ShellContent
+            Title="Profilim"
+            ContentTemplate="{DataTemplate Views:ProfileView}"
+            Route="ProfileView"/>
     </TabBar>
 
 </Shell>

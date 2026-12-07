@@ -31,7 +31,7 @@ namespace RentACar.MAUI.ViewModels
         public async Task LoadProfileAsync()
         {
             if (IsBusy) return;
-            var IsLoggedIn = await _tokenService.IsAuthenticatedAsync();
+            IsLoggedIn = await _tokenService.IsAuthenticatedAsync();
             if (!IsLoggedIn)
             {
                 MyRentals.Clear();
