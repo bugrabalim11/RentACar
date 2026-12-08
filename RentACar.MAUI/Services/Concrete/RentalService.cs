@@ -18,8 +18,8 @@ namespace RentACar.MAUI.Services.Concrete
             var response = await _httpClient.PostAsJsonAsync("api/rentals", rentalCreateDto);
             if (!response.IsSuccessStatusCode)
             {
-                var errorMessage = await response.Content.ReadAsStringAsync();
-                return new ApiResponse<int> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+                var errorMessage = await ExtractErrorMessageAsync(response);
+                return new ApiResponse<int> { Success = false, Message = errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<int>>();
             if (responseJson == null)
@@ -34,8 +34,8 @@ namespace RentACar.MAUI.Services.Concrete
             var response = await _httpClient.GetAsync($"api/rentals/my-rentals/{id}");
             if (!response.IsSuccessStatusCode)
             {
-                var errorMessage = await response.Content.ReadAsStringAsync();
-                return new ApiResponse<RentalDetailDto> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+                var errorMessage = await ExtractErrorMessageAsync(response);
+                return new ApiResponse<RentalDetailDto> { Success = false, Message = errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<RentalDetailDto>>();
             if (responseJson == null)
@@ -50,8 +50,8 @@ namespace RentACar.MAUI.Services.Concrete
             var response = await _httpClient.GetAsync("api/rentals/my-rentals");
             if (!response.IsSuccessStatusCode)
             {
-                var errorMessage = await response.Content.ReadAsStringAsync();
-                return new ApiResponse<List<RentalResultDto>> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+                var errorMessage = await ExtractErrorMessageAsync(response);
+                return new ApiResponse<List<RentalResultDto>> { Success = false, Message = errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<List<RentalResultDto>>>();
             if (responseJson == null)
@@ -59,6 +59,22 @@ namespace RentACar.MAUI.Services.Concrete
                 return new ApiResponse<List<RentalResultDto>> { Success = false, Message = "Sunucudan veri çekilemedi." };
             }
             return responseJson;
+        }
+
+        private async Task<string> ExtractErrorMessageAsync(HttpResponseMessage response)
+        {
+            try
+            {
+                var errorObj = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+                if (!string.IsNullOrWhiteSpace(errorObj?.Message))
+                {
+                    return errorObj.Message;
+                }
+            }
+            catch
+            {
+            }
+            return "Sunucu beklenmeyen bir hata döndü.";
         }
     }
 }
