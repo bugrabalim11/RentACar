@@ -61,7 +61,7 @@ namespace RentACar.Business.Concrete
                 contactMessage.IsRead = true;
                 await _contactMessageRepository.UpdateAsync(contactMessage);
             }
-            return new SuccessResult();
+            return new SuccessResult("Mesaj okundu olarak işaretlendi.");
         }
     }
 }

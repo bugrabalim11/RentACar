@@ -33,7 +33,6 @@ namespace RentACar.Business.Concrete
             {
                 throw new BusinessException(result.Message ?? "Bu marka zaten sistemde kayıtlı! Lütfen başka marka deneyiniz.");
             }
-
             var brand = _mapper.Map<Brand>(brandAddDto);
             await _brandRepository.AddAsync(brand);
             return new SuccessDataResult<int>(brand.Id, "Marka başarıyla eklendi.");
@@ -46,7 +45,6 @@ namespace RentACar.Business.Concrete
             {
                 throw new BusinessException("Silinecek marka bulunamadı.");
             }
-
             IResult? result = BusinessRules.Run(
                 await _brandBusinessRules.CheckIfBrandIsUsedByAnyCarAsync(id)
             );
@@ -54,7 +52,6 @@ namespace RentACar.Business.Concrete
             {
                 throw new BusinessException(result.Message ?? "İş kurallarında beklenmeyen bir hata oluştu!");
             }
-
             await _brandRepository.DeleteAsync(existingBrand);
             return new SuccessResult("Marka başarıyla silindi.");
         }
@@ -62,20 +59,17 @@ namespace RentACar.Business.Concrete
         public async Task<IResult> UpdateAsync(BrandUpdateDto brandUpdateDto)
         {
             brandUpdateDto.Name = brandUpdateDto.Name.Trim();
-
+            var existingBrand = await _brandRepository.GetAsync(x => x.Id == brandUpdateDto.Id);
+            if (existingBrand == null)
+            {
+                throw new BusinessException("Güncellenecek marka bulunamadı.");
+            }
             IResult? result = BusinessRules.Run(
                 await _brandBusinessRules.CheckIfBrandNameExistsForUpdateAsync(brandUpdateDto.Name, brandUpdateDto.Id));
             if (result != null)
             {
                 throw new BusinessException(result.Message ?? "Bu marka zaten sistemde kayıtlı! Lütfen başka deneyiniz.");
             }
-
-            var existingBrand = await _brandRepository.GetAsync(x => x.Id == brandUpdateDto.Id);
-            if (existingBrand == null)
-            {
-                throw new BusinessException("Güncellenecek marka bulunamadı.");
-            }
-
             _mapper.Map(brandUpdateDto, existingBrand);
             await _brandRepository.UpdateAsync(existingBrand);
             return new SuccessResult("Marka başarıyla güncellendi.");

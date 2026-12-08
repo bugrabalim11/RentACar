@@ -21,11 +21,11 @@ namespace RentACar.Business.Concrete
 
         public async Task<IDataResult<List<CarImageDetailDto>>> GetImagesByCarIdAsync(int carId)
         {
-            var car = await _carService.GetByIdAsync(carId);
+            await _carService.GetByIdAsync(carId);
             var carImages = await _carImageRepository.GetImagesWithCarDetailsAsync(carId);
             if (!carImages.Any())
             {
-                return new SuccessDataResult<List<CarImageDetailDto>>(new List<CarImageDetailDto>(), "Resim yok.");
+                return new SuccessDataResult<List<CarImageDetailDto>>(new List<CarImageDetailDto>(), "Bu araca ait resim bulunmamaktadır.");
             }
 
             var sortedCarImages = carImages.OrderByDescending(x => x.CreatedDate).ToList();

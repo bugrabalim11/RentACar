@@ -116,8 +116,8 @@ namespace RentACar.Business.Concrete
         public async Task<IDataResult<List<RentalResultDto>>> GetAllAsync()
         {
             var rentals = await _rentalRepository.GetRentalsWithDetailsAsync();
-            var sortedORentals = rentals.OrderByDescending(x => x.CreatedDate).ToList();
-            var rentalsListDtos = _mapper.Map<List<RentalResultDto>>(sortedORentals);
+            var sortedRentals = rentals.OrderByDescending(x => x.CreatedDate).ToList();
+            var rentalsListDtos = _mapper.Map<List<RentalResultDto>>(sortedRentals);
             return new SuccessDataResult<List<RentalResultDto>>(rentalsListDtos, "Kiralama işlemleri başarıyla listelendi.");
         }
 

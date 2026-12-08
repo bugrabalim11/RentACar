@@ -50,7 +50,7 @@ namespace RentACar.Business.Concrete
         {
             name = name.ToLower().Trim();
             var existingClaim = await _operationClaimRepository.GetAsync(x => x.Name == name);
-            if (existingClaim == null) { return new ErrorDataResult<int>("İstenen rütbe bulunamdı!"); }
+            if (existingClaim == null) { return new ErrorDataResult<int>("İstenen rütbe bulunamadı!"); }
             return new SuccessDataResult<int>(existingClaim.Id);
         }
     }

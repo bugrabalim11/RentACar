@@ -34,7 +34,7 @@ namespace RentACar.Business.Concrete
                 throw new BusinessException("Aranan tamir kaydı bulunamadı!");
             }
             var maintenanceDto = _mapper.Map<CarMaintenanceResultDto>(maintenance);
-            return new SuccessDataResult<CarMaintenanceResultDto>(maintenanceDto, "Tamir kaydı başarıyla geitirildi.");
+            return new SuccessDataResult<CarMaintenanceResultDto>(maintenanceDto, "Tamir kaydı başarıyla getirildi.");
         }
     }
 }

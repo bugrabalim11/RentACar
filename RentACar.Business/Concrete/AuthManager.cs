@@ -73,6 +73,7 @@ namespace RentACar.Business.Concrete
 
         public async Task<IDataResult<AccessToken>> Login(UserForLoginDto userForLoginDto)
         {
+            userForLoginDto.Email = userForLoginDto.Email.Trim().ToLower();
             var userToCheck = await _userAuthService.GetByMailAsync(userForLoginDto.Email);
             if (!userToCheck.Success || userToCheck.Data == null)
             {
@@ -106,7 +107,7 @@ namespace RentACar.Business.Concrete
             );
             if (result != null)
             {
-                throw new BusinessException(result.Message ?? "Bu kullancı kayıtlı! Lütfen başka deneyiniz.");
+                throw new BusinessException(result.Message ?? "Bu kullanıcı kayıtlı! Lütfen başka deneyiniz.");
             }
 
             byte[] passwordHash, passwordSalt;
