@@ -47,7 +47,7 @@ namespace RentACar.Business.Concrete
             var existingCar = await _carRepository.GetAsync(x => x.Id == id);
             if (existingCar == null)
             {
-                throw new BusinessException("Silincek araç bulunamadı.");
+                throw new BusinessException("Silinecek araç bulunamadı.");
             }
 
             await _carRepository.DeleteAsync(existingCar);
@@ -59,10 +59,10 @@ namespace RentACar.Business.Concrete
             var existingCar = await _carRepository.GetAsync(x => x.Id == carUpdateDto.Id);
             if (existingCar == null)
             {
-                throw new BusinessException("Güncellencek araç bulunamadı.");
+                throw new BusinessException("Güncellenecek araç bulunamadı.");
             }
 
-            carUpdateDto.Plate = carUpdateDto.Plate.Replace(" ", "").ToUpper();
+            carUpdateDto.Plate = carUpdateDto.Plate.Replace(" ", "").ToUpperInvariant();
 
             IResult? result = BusinessRules.Run(
                 await _carBusinessRules.CheckIfCarPlateExitsForUpdateAsync(carUpdateDto.Plate, carUpdateDto.Id),

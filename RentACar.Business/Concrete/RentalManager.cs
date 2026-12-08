@@ -115,7 +115,7 @@ namespace RentACar.Business.Concrete
             var rentals = await _rentalRepository.GetRentalsByUserIdAsync(userId);
             if (rentals == null || !rentals.Any())
             {
-                return new SuccessDataResult<List<RentalResultDto>>(new List<RentalResultDto>(), "Kullancıya ait kiralama işlemi bulunmamaktadır.");
+                return new SuccessDataResult<List<RentalResultDto>>(new List<RentalResultDto>(), "Kullanıcıya ait kiralama işlemi bulunmamaktadır.");
             }
 
             var sortedRentals = rentals.OrderByDescending(x => x.CreatedDate).ToList();
@@ -128,7 +128,7 @@ namespace RentACar.Business.Concrete
             var rental = await _rentalRepository.GetRentalWithDetailsByIdAsync(rentalId);
             if (rental == null)
             {
-                throw new BusinessException("Aradağınız kiralama bulunamadı!");
+                throw new BusinessException("Aradığınız kiralama bulunamadı!");
             }
 
             if (rental.Customer.UserId != userId)

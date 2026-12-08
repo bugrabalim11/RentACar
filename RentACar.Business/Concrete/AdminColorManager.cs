@@ -62,7 +62,11 @@ namespace RentACar.Business.Concrete
         public async Task<IResult> UpdateAsync(ColorUpdateDto colorUpdateDto)
         {
             colorUpdateDto.Name = colorUpdateDto.Name.Trim();
-
+            var existingColor = await _colorRepository.GetAsync(x => x.Id == colorUpdateDto.Id);
+            if (existingColor == null)
+            {
+                throw new BusinessException("Güncellenecek renk bulunamadı.");
+            }
             IResult? result = BusinessRules.Run(
                 await _colorBusinessRules.CheckIfColorNameExistsForUpdateAsync(colorUpdateDto.Name, colorUpdateDto.Id)
             );
@@ -70,13 +74,6 @@ namespace RentACar.Business.Concrete
             {
                 throw new BusinessException(result.Message ?? "İş kurallarında beklenmeyen bir hata oluştu!");
             }
-
-            var existingColor = await _colorRepository.GetAsync(x => x.Id == colorUpdateDto.Id);
-            if (existingColor == null)
-            {
-                throw new BusinessException("Güncellenecek renk bulunamadı.");
-            }
-
             _mapper.Map(colorUpdateDto, existingColor);
             await _colorRepository.UpdateAsync(existingColor);
             return new SuccessResult("Renk başarıyla güncellendi.");

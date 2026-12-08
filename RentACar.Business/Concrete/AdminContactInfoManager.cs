@@ -10,13 +10,13 @@ using RentACar.Entities.Concrete;
 
 namespace RentACar.Business.Concrete
 {
-    public class AdminContactInfosManager : IAdminContactInfoService
+    public class AdminContactInfoManager : IAdminContactInfoService
     {
         private readonly IContactInfoRepository _contactInfoRepository;
         private readonly IMapper _mapper;
         private readonly ContactInfoBusinessRules _contactInfoBusinessRules;
 
-        public AdminContactInfosManager(IContactInfoRepository contactInfoRepository, IMapper mapper, ContactInfoBusinessRules contactInfoBusinessRules)
+        public AdminContactInfoManager(IContactInfoRepository contactInfoRepository, IMapper mapper, ContactInfoBusinessRules contactInfoBusinessRules)
         {
             _contactInfoRepository = contactInfoRepository;
             _mapper = mapper;

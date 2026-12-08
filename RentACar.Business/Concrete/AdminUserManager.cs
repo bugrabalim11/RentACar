@@ -15,16 +15,14 @@ namespace RentACar.Business.Concrete
     public class AdminUserManager : IAdminUserService
     {
         private readonly IUserRepository _userRepository;
-        private readonly IUserOperationClaimService _userOperationClaimService;
         private readonly IAdminUserOperationClaimService _adminUserOperationClaimService;
         private readonly IMapper _mapper;
         private readonly UserBusinessRules _userBusinessRules;
 
-        public AdminUserManager(IUserRepository userRepository, IUserOperationClaimService userOperationClaimService, IAdminUserOperationClaimService adminUserOperationClaimService, UserBusinessRules userBusinessRules, IMapper mapper)
+        public AdminUserManager(IUserRepository userRepository, IAdminUserOperationClaimService adminUserOperationClaimService, UserBusinessRules userBusinessRules, IMapper mapper)
         {
             _userRepository = userRepository;
             _adminUserOperationClaimService = adminUserOperationClaimService;
-            _userOperationClaimService = userOperationClaimService;
             _userBusinessRules = userBusinessRules;
             _mapper = mapper;
         }
@@ -41,7 +39,7 @@ namespace RentACar.Business.Concrete
             var userDto = _mapper.Map<UserResultDto>(user);
             userDto.OperationClaimId = claims.FirstOrDefault()?.Id ?? 0;
 
-            return new SuccessDataResult<UserResultDto>(userDto, "Kullancı başarıyla getirildi.");
+            return new SuccessDataResult<UserResultDto>(userDto, "Kullanıcı başarıyla getirildi.");
         }
 
         public async Task<IDataResult<int>> CreateForAdminAsync(UserCreateByAdminDto userCreateForAdminDto)

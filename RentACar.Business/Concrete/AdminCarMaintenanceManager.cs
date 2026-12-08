@@ -59,7 +59,7 @@ namespace RentACar.Business.Concrete
             }
 
             await _carMaintenanceRepository.DeleteAsync(existingMaintenance);
-            return new SuccessResult("Tamir kaydı başaryla silindi.");
+            return new SuccessResult("Tamir kaydı başarıyla silindi.");
         }
 
         [TransactionScopeAspect]
