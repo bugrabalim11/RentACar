@@ -89,7 +89,7 @@ namespace RentACar.Business.Concrete
             {
                 RentalId = rental.Id,
                 Amount = totalAmount,
-                TransactionId = Guid.NewGuid().ToString(), 
+                TransactionId = Guid.NewGuid().ToString(),
                 IsSuccessful = true
             };
             await _paymentService.AddAsync(paymentDto);
@@ -115,7 +115,7 @@ namespace RentACar.Business.Concrete
             var rentals = await _rentalRepository.GetRentalsByUserIdAsync(userId);
             if (rentals == null || !rentals.Any())
             {
-                throw new BusinessException("Kullanıcıya ait kiralama işlemleri bulunamadı.");
+                return new SuccessDataResult<List<RentalResultDto>>(new List<RentalResultDto>(), "Kullancıya ait kiralama işlemi bulunmamaktadır.");
             }
 
             var sortedRentals = rentals.OrderByDescending(x => x.CreatedDate).ToList();
