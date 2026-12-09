@@ -1,4 +1,5 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<ContentPage x:Name="ProfilePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
              xmlns:models="clr-namespace:RentACar.MAUI.Models"
@@ -27,6 +28,12 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:RentalResultDto">
                         <Border Margin="0,0,0,10" Padding="15" StrokeShape="RoundRectangle 10" >
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    x:DataType="{x:Null}"
+                                    Command="{Binding Source={x:Reference ProfilePage}, Path=BindingContext.GoToRentalDetailCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
                             <VerticalStackLayout Spacing="5">
                                 <Label Text="{Binding BrandName, StringFormat='Marka: {0}'}" />
                                 <Label Text="{Binding ModelName, StringFormat='Model: {0}'}" />

@@ -19,10 +19,12 @@ namespace RentACar.MAUI.ViewModels
             _dialogService = dialogService;
             GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(LoginView)));
             GoToLogoutCommand = new Command(async () => await LogoutAsync());
+            GoToRentalDetailCommand = new Command<RentalResultDto>(async (rental) => await GoToRentalDetailAsync(rental));
         }
 
         public ICommand GoToLoginCommand { get; }
         public ICommand GoToLogoutCommand { get; }
+        public ICommand GoToRentalDetailCommand { get; }
 
         public bool IsLoggedIn { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsGuest)); } }
         public bool IsGuest => !IsLoggedIn;
@@ -70,6 +72,12 @@ namespace RentACar.MAUI.ViewModels
             MyRentals.Clear();
             IsLoggedIn = false;
             await _dialogService.ShowAlertAsync("Bilgi", "Başarıyla çıkış yapıldı.");
+        }
+
+        private async Task GoToRentalDetailAsync(RentalResultDto? rental)
+        {
+            if (rental == null) return;
+            await Shell.Current.GoToAsync($"{nameof(RentalDetailView)}?RentalId={rental.Id}");
         }
     }
 }

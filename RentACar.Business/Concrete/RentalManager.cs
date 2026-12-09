@@ -126,7 +126,7 @@ namespace RentACar.Business.Concrete
         public async Task<IDataResult<RentalDetailDto>> GetMyRentalByIdAsync(int rentalId, int userId)
         {
             var rental = await _rentalRepository.GetRentalWithDetailsByIdAsync(rentalId);
-            if (rental == null)
+            if (rental == null || rental.Customer == null)
             {
                 throw new BusinessException("Aradığınız kiralama bulunamadı!");
             }

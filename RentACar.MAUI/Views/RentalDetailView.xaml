@@ -1,0 +1,84 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
+             x:DataType="vm:RentalDetailViewModel"
+             x:Class="RentACar.MAUI.Views.RentalDetailView"
+             Title="Kiralama Detayım" BackgroundColor="#F5F5F5">
+    <Grid>
+        <ScrollView IsVisible="{Binding IsNotBusy}">
+            <VerticalStackLayout Padding="15" Spacing="15">
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{Binding RentalDetail.BrandName}"
+                               FontSize="22"
+                               FontAttributes="Bold"/>
+                            <Label Text="{Binding RentalDetail.ModelName}"
+                               FontSize="22"
+                               FontAttributes="Bold"/>
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding RentalDetail.Plate, StringFormat='Plaka: {0}'}"
+                               FontSize="14"
+                               TextColor="Gray"/>
+                        <Label Text="{Binding RentalDetail.Id, StringFormat='Kiralama No: #{0}'}"
+                               TextColor="Gray" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Tarih ve Ofis Bilgileri"
+                               FontSize="18"
+                               FontAttributes="Bold"/>
+                        <Label Text="{Binding RentalDetail.RentDate, StringFormat='Alış Tarihi: {0:dd.MM.yyyy}'}"/>
+                        <Label Text="{Binding RentalDetail.ReturnDate, StringFormat='Teslim Tarihi: {0:dd.MM.yyyy}', TargetNullValue='Teslim Tarihi: Belirtilmedi.'}"/>
+                        <Label Text="{Binding RentalDetail.PickUpOfficeName, StringFormat='Alış Ofisi: {0}'}"/>
+                        <Label Text="{Binding RentalDetail.DropOffOfficeName, StringFormat='Teslim Ofisi: {0}'}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Ödeme Özeti"
+                               FontSize="18"
+                               FontAttributes="Bold"/>
+                        <Label Text="{Binding RentalDetail.DailyPrice, StringFormat='Günlük Fiyat: {0:N0} ₺'}"
+                               TextColor="Gray"/>
+                        <Label Text="{Binding RentalDetail.TotalAmount, StringFormat='Toplam Tutar: {0:N0} ₺'}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#2E7D32"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Müşteri Bilgileri"
+                               FontSize="18"
+                               FontAttributes="Bold"/>
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{Binding RentalDetail.FirstName}"/>
+                            <Label Text="{Binding RentalDetail.LastName}"/>
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding RentalDetail.Email}"
+                               TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center"
+                           Color="#2b3c5a"/>
+    </Grid>
+</ContentPage>
