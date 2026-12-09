@@ -11,6 +11,7 @@ namespace RentACar.MAUI
             Routing.RegisterRoute(nameof(RentalView), typeof(RentalView));
             Routing.RegisterRoute(nameof(LoginView), typeof(LoginView));
             Routing.RegisterRoute(nameof(RegisterView), typeof(RegisterView));
+            Routing.RegisterRoute(nameof(RentalDetailView), typeof(RentalDetailView));
         }
     }
 }

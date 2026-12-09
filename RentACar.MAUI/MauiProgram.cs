@@ -86,6 +86,8 @@ namespace RentACar.MAUI
             builder.Services.AddTransient<Views.RegisterView>();
             builder.Services.AddTransient<ViewModels.ProfileViewModel>();
             builder.Services.AddTransient<Views.ProfileView>();
+            builder.Services.AddTransient<ViewModels.RentalDetailViewModel>();
+            builder.Services.AddTransient<Views.RentalDetailView>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ITokenService, TokenService>();
