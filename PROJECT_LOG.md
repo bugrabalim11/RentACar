@@ -1,4 +1,17 @@
-Sıradaki Adım: Kullanıcı profili / aktif kiralamalarım ve Çıkış Yap (Logout) akışını tasarlamak.
+Sıradaki Adım: Profil ekranının gerçek uygulama standartlarında bir menü/hub yapısına dönüştürülmesi ve arayüz cilaları.
+Not / Backlog:
+- Profil ekranı yeniden tasarımı: Giriş yap/kayıt ol alanı, Kiralamalarım, Kişisel Bilgiler (Ad-Soyad güncelleme) ve 
+- Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
+- Kiralama ekranındaki ReturnDate zorunluluğu ve ufak arayüz iyileştirmeleri (ayrı bir fix/polish branch'inde).
+
+---> Branch: master (feat/maui-rental-detail tamamlandı) <---
+
+ 09.12.2026: Kiralama Detay ekranı (RentalDetailView + RentalDetailViewModel) geliştirildi. 
+ RentalDetailViewModel içine [QueryProperty] ile RentalId alımı, BaseViewModel tabanlı IsBusy/IsNotBusy yönetimi ve 
+ GetMyRentalByIdAsync çağrısı eklendi. RentalDetailView.xaml kart tabanlı tasarım diliyle oluşturuldu; 
+ MauiProgram.cs (Transient DI) ve AppShell.xaml.cs rota kayıtları tamamlandı. ProfileViewModel'e GoToRentalDetailCommand, 
+ ProfileView.xaml içindeki kiralama kartlarına ise x:Reference tabanlı TapGestureRecognizer bağlanarak karttan detaya geçiş sağlandı. 
+ Backend tarafında RentalManager.GetMyRentalByIdAsync içine Customer null güvenlik kontrolü eklendi ve emülatörde uçtan uca test edildi.
 
 ---> Branch: master (feat/maui-guest-auth-flow tamamlandı)  <---
 
