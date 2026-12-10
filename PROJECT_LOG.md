@@ -1,8 +1,16 @@
-Sıradaki Adım: Profil ekranının gerçek uygulama standartlarında bir menü/hub yapısına dönüştürülmesi ve arayüz cilaları.
+Sıradaki Adım: Kiralama ekranındaki ReturnDate zorunluluğu / UX iyileştirmesi ve branch'in master'a merge edilmesi.
 Not / Backlog:
-- Profil ekranı yeniden tasarımı: Giriş yap/kayıt ol alanı, Kiralamalarım, Kişisel Bilgiler (Ad-Soyad güncelleme) ve 
-- Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
-- Kiralama ekranındaki ReturnDate zorunluluğu ve ufak arayüz iyileştirmeleri (ayrı bir fix/polish branch'inde).
+- Profil ekranına ilerleyen aşamalarda Kişisel Bilgiler (Ad-Soyad güncelleme) ve Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
+- Ufak arayüz cilaları.
+
+---> Branch: refactor/maui-profile-and-rental-ux (devam ediyor) <---
+
+ 10.12.2026 (Refactor): Profil ekranı Tek Sorumluluk Prensibi (SRP) gereği Hub/Menü yapısına geçirildi. 
+ Kiralama listeleme sorumluluğu (IRentalService, MyRentals, LoadMyRentalsAsync ve GoToRentalDetailCommand) 
+ yeni oluşturulan MyRentalViewModel ve MyRentalView sayfalarına taşındı; MauiProgram.cs (Transient DI) ve 
+ AppShell.xaml.cs rota kayıtları eklendi. ProfileViewModel sadeleştirilerek GoToRegisterCommand ve 
+ GoToMyRentalsCommand eklendi. ProfileView.xaml misafir (Giriş Yap / Kayıt Ol) ve giriş yapmış kullanıcı 
+ (Kiralamalarım kartı / Çıkış Yap) akışlarına göre yenilenip emülatörde uçtan uca test edildi.
 
 ---> Branch: master (feat/maui-rental-detail tamamlandı) <---
 
