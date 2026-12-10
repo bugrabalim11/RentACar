@@ -2,14 +2,14 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
-             xmlns:models="clr-namespace:RentACar.MAUI.Models"
              x:DataType="vm:ProfileViewModel"
              x:Class="RentACar.MAUI.Views.ProfileView"
-             Title="Profilim">
+             Title="Profilim"
+             BackgroundColor="#F5F5F5">
     <Grid Padding="20">
 
         <VerticalStackLayout IsVisible="{Binding IsGuest}" Spacing="15" VerticalOptions="Center">
-            <Label Text="Kiralamalarınızı görmek ve yönetmek için giriş yapmalısınız."
+            <Label Text="Hesabınıza giriş yapın veya yeni bir hesap oluşturun."
                    HorizontalTextAlignment="Center"
                    FontSize="16" />
             <Button Text="Giriş Yap"
@@ -18,35 +18,37 @@
                     BackgroundColor="#2b3c5a"
                     TextColor="White"
                     CornerRadius="8" />
+            <Button Text="Kayıt Ol"
+                    Command="{Binding GoToRegisterCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="White"
+                    TextColor="#2b3c5a"
+                    BorderColor="#2b3c5a"
+                    BorderWidth="1" 
+                    CornerRadius="8"/>
         </VerticalStackLayout>
 
-        <Grid IsVisible="{Binding IsLoggedIn}" RowDefinitions="Auto,*,Auto" RowSpacing="15">
-
-            <Label Grid.Row="0" Text="Kiralamalarım" FontSize="22" FontAttributes="Bold"/>
-
-            <CollectionView Grid.Row="1" EmptyView="Henüz kiralamanız bulunmamaktadır." ItemsSource="{Binding MyRentals}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:RentalResultDto">
-                        <Border Margin="0,0,0,10" Padding="15" StrokeShape="RoundRectangle 10" >
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    x:DataType="{x:Null}"
-                                    Command="{Binding Source={x:Reference ProfilePage}, Path=BindingContext.GoToRentalDetailCommand}"
-                                    CommandParameter="{Binding .}"/>
-                            </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="5">
-                                <Label Text="{Binding BrandName, StringFormat='Marka: {0}'}" />
-                                <Label Text="{Binding ModelName, StringFormat='Model: {0}'}" />
-                                <Label Text="{Binding RentDate, StringFormat='Kiralama Tarihi: {0:dd.MM.yyyy}'}" />
-                                <Label Text="{Binding ReturnDate, TargetNullValue='Dönüş Tarihi: Devam Ediyor',StringFormat='Dönüş Tarihi: {0:dd.MM.yyyy}'}" />
-                                <Label Text="{Binding TotalAmount, StringFormat='Toplam Tutar: {0:C0}'}" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <Button Grid.Row="2"
+        <Grid IsVisible="{Binding IsLoggedIn}" RowDefinitions="*,Auto" RowSpacing="15">
+            <VerticalStackLayout Grid.Row="0" >
+                <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToMyRentalsCommand}"/>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*, Auto" >
+                        <Label Grid.Column="0"
+                               Text="Kiralamalarım"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"/>
+                        <Label Grid.Column="1"
+                               Text=">"
+                               FontSize="20"
+                               TextColor="Gray"
+                               VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+            <Button Grid.Row="1"
                     Text="Çıkış Yap"
                     Command="{Binding GoToLogoutCommand}"
                     IsEnabled="{Binding IsNotBusy}"

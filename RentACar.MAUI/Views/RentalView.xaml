@@ -28,10 +28,25 @@
                     BackgroundColor="White"
                     Padding="15">
                 <VerticalStackLayout Spacing="6">
+
                     <Label Text="Teslim Alma Tarihi" />
                     <DatePicker Date="{Binding PickUpDate}" Format="dd/MM/yyyy" />
-                    <Label Text="Teslim Etme Tarihi" />
-                    <DatePicker Date="{Binding DropOffDate}" Format="dd/MM/yyyy" />
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="Teslim Tarihi Belirle"
+                               VerticalOptions="Center"/>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsReturnDateSpecified}"
+                                OnColor="#2b3c5a"/>
+                    </Grid>
+
+                    <DatePicker Date="{Binding DropOffDate}" IsVisible="{Binding IsReturnDateSpecified}" Format="dd/MM/yyyy" />
+                    <Label Text="Teslim tarihi belirtilmedi (Açık uçlu kiralama - 1 günlük ücret tahsil edilir)"
+                               IsVisible="{Binding IsReturnDateNotSpecified}"
+                               TextColor="Gray"
+                               FontSize="12"/>
+
                 </VerticalStackLayout>
             </Border>
             <Border StrokeShape="RoundRectangle 12"

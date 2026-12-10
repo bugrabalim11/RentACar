@@ -27,6 +27,19 @@ namespace RentACar.MAUI.ViewModels
         public string DailyPrice { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(TotalPrice)); } } = string.Empty;
         public int CarId { get; set; }
 
+        public bool IsReturnDateSpecified
+        {
+            get;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsReturnDateNotSpecified));
+                OnPropertyChanged(nameof(TotalPrice));
+            }
+        }
+        public bool IsReturnDateNotSpecified => !IsReturnDateSpecified;
+
         public ObservableCollection<OfficeResultDto> Offices { get; } = new();
         public OfficeResultDto? SelectedPickUpOffice { get; set { field = value; OnPropertyChanged(); } }
         public OfficeResultDto? SelectedDropOffOffice { get; set { field = value; OnPropertyChanged(); } }
@@ -48,9 +61,14 @@ namespace RentACar.MAUI.ViewModels
                 await _dialogService.ShowAlertAsync("Hata", "Lütfen hem alım hem de bırakma ofisini seçin.");
                 return;
             }
-            if (PickUpDate.Date >= DropOffDate.Date || TotalPrice <= 0)
+            if (IsReturnDateSpecified && PickUpDate.Date >= DropOffDate.Date)
             {
                 await _dialogService.ShowAlertAsync("Hata", "Bırakma tarihi, alım tarihinden sonra olmalıdır.");
+                return;
+            }
+            if (TotalPrice <= 0)
+            {
+                await _dialogService.ShowAlertAsync("Hata", "Toplam fiyat negatif bir değer olamaz.");
                 return;
             }
             if (string.IsNullOrWhiteSpace(CardHolderName) || string.IsNullOrWhiteSpace(CardNumber) || string.IsNullOrWhiteSpace(CVV) || ExpireMonth <= 0 || ExpireYear <= 0)
@@ -66,8 +84,10 @@ namespace RentACar.MAUI.ViewModels
                     CarId = CarId,
                     PickUpOfficeId = SelectedPickUpOffice.Id,
                     DropOffOfficeId = SelectedDropOffOffice.Id,
-                    RentDate = PickUpDate,
-                    ReturnDate = DropOffDate,
+                    RentDate = DateTime.SpecifyKind(PickUpDate.Date, DateTimeKind.Utc),
+                    ReturnDate = IsReturnDateSpecified
+                        ? DateTime.SpecifyKind(DropOffDate.Date, DateTimeKind.Utc)
+                        : null,
                     CreditCardInformation = new CreditCardInformationDto
                     {
                         CardHolderFullName = CardHolderName,
@@ -98,10 +118,10 @@ namespace RentACar.MAUI.ViewModels
         }
         public async Task LoadOfficesAsync()
         {
-            if(IsBusy) return;
+            if (IsBusy) return;
             try
             {
-                IsBusy= true;
+                IsBusy = true;
                 var officesResponse = await _officeService.GetAllOfficesAsync();
                 if (!officesResponse.Success || officesResponse.Data == null)
                 {
@@ -126,16 +146,18 @@ namespace RentACar.MAUI.ViewModels
 
         private decimal CalculateTotalPrice()
         {
+            if (!decimal.TryParse(DailyPrice, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal dailyPrice))
+            {
+                return 0;
+            }
+            if (!IsReturnDateSpecified) return dailyPrice;
             if (PickUpDate.Date >= DropOffDate.Date)
             {
                 return 0;
             }
             var rentalDays = (DropOffDate.Date - PickUpDate.Date).Days;
-            if (decimal.TryParse(DailyPrice, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal dailyPrice))
-            {
-                return rentalDays * dailyPrice;
-            }
-            return 0;
+            return rentalDays * dailyPrice;
+
         }
     }
 }

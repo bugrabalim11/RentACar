@@ -1,8 +1,22 @@
-Sıradaki Adım: Profil ekranının gerçek uygulama standartlarında bir menü/hub yapısına dönüştürülmesi ve arayüz cilaları.
+Sıradaki Adım: Yeni geliştirme başlığının belirlenmesi (Profil ayarları: Kişisel Bilgiler / Şifre Değiştirme veya yeni modül).
 Not / Backlog:
-- Profil ekranı yeniden tasarımı: Giriş yap/kayıt ol alanı, Kiralamalarım, Kişisel Bilgiler (Ad-Soyad güncelleme) ve 
-- Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
-- Kiralama ekranındaki ReturnDate zorunluluğu ve ufak arayüz iyileştirmeleri (ayrı bir fix/polish branch'inde).
+- Profil ekranına Kişisel Bilgiler (Ad-Soyad güncelleme) ve Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
+- Ufak arayüz cilaları.
+
+---> Branch: master (refactor/maui-profile-and-rental-ux tamamlandı) <---
+
+ 10.12.2026 (ReturnDate UX & Timezone Fix): RentalViewModel içine IsReturnDateSpecified / IsReturnDateNotSpecified 
+ şalter mantığı eklendi; dönüş tarihi seçilmediğinde backend kuralıyla uyumlu şekilde 1 günlük ücret hesaplanıp 
+ ReturnDate null gönderilecek hale getirildi. RentalView.xaml üzerine Switch ve koşullu DatePicker/bilgilendirme 
+ metni eklendi. RentDate ve ReturnDate gönderiminde DateTime.SpecifyKind(..., DateTimeKind.Utc) kullanılarak 
+ saat dilimi kaynaklı 1 gün geriye kayma (timezone shift) sorunu giderildi ve uçtan uca test edildi.
+
+ 10.12.2026 (Refactor): Profil ekranı Tek Sorumluluk Prensibi (SRP) gereği Hub/Menü yapısına geçirildi. 
+ Kiralama listeleme sorumluluğu (IRentalService, MyRentals, LoadMyRentalsAsync ve GoToRentalDetailCommand) 
+ yeni oluşturulan MyRentalViewModel ve MyRentalView sayfalarına taşındı; MauiProgram.cs (Transient DI) ve 
+ AppShell.xaml.cs rota kayıtları eklendi. ProfileViewModel sadeleştirilerek GoToRegisterCommand ve 
+ GoToMyRentalsCommand eklendi. ProfileView.xaml misafir (Giriş Yap / Kayıt Ol) ve giriş yapmış kullanıcı 
+ (Kiralamalarım kartı / Çıkış Yap) akışlarına göre yenilenip emülatörde uçtan uca test edildi.
 
 ---> Branch: master (feat/maui-rental-detail tamamlandı) <---
 

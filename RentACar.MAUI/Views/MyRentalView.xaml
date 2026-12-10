@@ -1,0 +1,43 @@
+<ContentPage x:Name="MyRentalPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
+             xmlns:models="clr-namespace:RentACar.MAUI.Models"
+             x:DataType="vm:MyRentalViewModel"
+             x:Class="RentACar.MAUI.Views.MyRentalView"
+             Title="Kiralamalarım"
+             BackgroundColor="#F5F5F5">
+    <Grid Padding="20">
+        <Grid RowDefinitions="Auto,*" RowSpacing="15">
+
+            <Label Grid.Row="0" Text="Kiralamalarım" FontSize="22" FontAttributes="Bold"/>
+
+            <CollectionView Grid.Row="1" EmptyView="Henüz kiralamanız bulunmamaktadır." ItemsSource="{Binding MyRentals}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:RentalResultDto">
+                        <Border Margin="0,0,0,10" Padding="15" StrokeShape="RoundRectangle 10" BackgroundColor="White" >
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                            x:DataType="{x:Null}"
+                            Command="{Binding Source={x:Reference MyRentalPage}, Path=BindingContext.GoToRentalDetailCommand}"
+                            CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding BrandName, StringFormat='Marka: {0}'}" />
+                                <Label Text="{Binding ModelName, StringFormat='Model: {0}'}" />
+                                <Label Text="{Binding RentDate, StringFormat='Kiralama Tarihi: {0:dd.MM.yyyy}'}" />
+                                <Label Text="{Binding ReturnDate, TargetNullValue='Dönüş Tarihi: Devam Ediyor',StringFormat='Dönüş Tarihi: {0:dd.MM.yyyy}'}" />
+                                <Label Text="{Binding TotalAmount, StringFormat='Toplam Tutar: {0:C0}'}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+        <ActivityIndicator IsRunning="{Binding IsBusy}"
+           IsVisible="{Binding IsBusy}"
+           HorizontalOptions="Center"
+           VerticalOptions="Center"
+           Color="#2b3c5a"/>
+    </Grid>
+</ContentPage>
