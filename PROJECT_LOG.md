@@ -1,9 +1,15 @@
-Sıradaki Adım: Kiralama ekranındaki ReturnDate zorunluluğu / UX iyileştirmesi ve branch'in master'a merge edilmesi.
+Sıradaki Adım: Yeni geliştirme başlığının belirlenmesi (Profil ayarları: Kişisel Bilgiler / Şifre Değiştirme veya yeni modül).
 Not / Backlog:
-- Profil ekranına ilerleyen aşamalarda Kişisel Bilgiler (Ad-Soyad güncelleme) ve Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
+- Profil ekranına Kişisel Bilgiler (Ad-Soyad güncelleme) ve Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
 - Ufak arayüz cilaları.
 
----> Branch: refactor/maui-profile-and-rental-ux (devam ediyor) <---
+---> Branch: master (refactor/maui-profile-and-rental-ux tamamlandı) <---
+
+ 10.12.2026 (ReturnDate UX & Timezone Fix): RentalViewModel içine IsReturnDateSpecified / IsReturnDateNotSpecified 
+ şalter mantığı eklendi; dönüş tarihi seçilmediğinde backend kuralıyla uyumlu şekilde 1 günlük ücret hesaplanıp 
+ ReturnDate null gönderilecek hale getirildi. RentalView.xaml üzerine Switch ve koşullu DatePicker/bilgilendirme 
+ metni eklendi. RentDate ve ReturnDate gönderiminde DateTime.SpecifyKind(..., DateTimeKind.Utc) kullanılarak 
+ saat dilimi kaynaklı 1 gün geriye kayma (timezone shift) sorunu giderildi ve uçtan uca test edildi.
 
  10.12.2026 (Refactor): Profil ekranı Tek Sorumluluk Prensibi (SRP) gereği Hub/Menü yapısına geçirildi. 
  Kiralama listeleme sorumluluğu (IRentalService, MyRentals, LoadMyRentalsAsync ve GoToRentalDetailCommand) 
