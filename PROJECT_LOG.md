@@ -1,7 +1,18 @@
-Sıradaki Adım: Yeni geliştirme başlığının belirlenmesi (Profil ayarları: Kişisel Bilgiler / Şifre Değiştirme veya yeni modül).
+Sıradaki Adım: PersonalInfoViewModel ve PersonalInfoView (Kişisel Bilgiler güncelleme ekranı) kodlanıp ProfileView Hub menüsüne bağlanacak;
+ardından Güvenlik (Şifre Değiştirme) modülüne geçilecek.
 Not / Backlog:
-- Profil ekranına Kişisel Bilgiler (Ad-Soyad güncelleme) ve Güvenlik (Şifre değiştirme) menülerinin eklenmesi.
+- Profil ekranına Güvenlik (Şifre değiştirme) menüsünün eklenmesi.
+- Servis katmanındaki ExtractErrorMessageAsync kod tekrarını önlemek için BaseService veya HttpResponseMessage Extension Method refactoring'i.
 - Ufak arayüz cilaları.
+
+---> Branch: feat/maui-profile-settings <---
+
+ 14.12.2026 (User Profile Service & Models): API'den dönen veri taşımayan IResult cevaplarını karşılamak 
+ için generic olmayan ApiResponse taban sınıfı oluşturuldu ve ApiResponse<T> bu sınıftan türetilerek 
+ kod tekrarı önlendi. MAUI katmanına UserResultDto ve UserProfileUpdateDto modelleri eklendi. 
+ IUserService sözleşmesi ve UserService sınıfı oluşturularak api/users/profile uç noktasına yönelik 
+ GET (GetMyProfileAsync) ve PUT (UpdateMyProfileAsync) metotları yazıldı; MauiProgram.cs içerisine 
+ DI kaydı eklendi.
 
 ---> Branch: master (refactor/maui-profile-and-rental-ux tamamlandı) <---
 
