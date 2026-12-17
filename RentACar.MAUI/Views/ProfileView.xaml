@@ -29,7 +29,24 @@
         </VerticalStackLayout>
 
         <Grid IsVisible="{Binding IsLoggedIn}" RowDefinitions="*,Auto" RowSpacing="15">
-            <VerticalStackLayout Grid.Row="0" >
+            <VerticalStackLayout Grid.Row="0" Spacing="12">
+                <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToPersonalInfoCommand}"/>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*, Auto" >
+                        <Label Grid.Column="0"
+                               Text="Kullanıcı Bilgilerim"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"/>
+                        <Label Grid.Column="1"
+                               Text=">"
+                               FontSize="20"
+                               TextColor="Gray"
+                               VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
                 <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding GoToMyRentalsCommand}"/>
