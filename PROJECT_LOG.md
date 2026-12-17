@@ -1,11 +1,30 @@
-Sıradaki Adım: PersonalInfoViewModel ve PersonalInfoView (Kişisel Bilgiler güncelleme ekranı) kodlanıp ProfileView Hub menüsüne bağlanacak;
-ardından Güvenlik (Şifre Değiştirme) modülüne geçilecek.
+Sıradaki Adım: Yeni bir refactoring branch'i açılarak servislerdeki ExtractErrorMessageAsync kod tekrarı 
+(Extension Method / BaseService + boş catch yerine StatusCode/anlamlı hata yönetimi) ve 
+MauiProgram.cs içindeki tekrar eden API URL / HttpClient-AuthHeaderHandler kayıtları tek merkezde toplanacak; 
+ayrıca HttpClient için makul bir Timeout süresi tanımlanacak. Ardından Güvenlik (Şifre Değiştirme) ve Hesabı Sil adımlarına geçilecek.
 Not / Backlog:
-- Profil ekranına Güvenlik (Şifre değiştirme) menüsünün eklenmesi.
-- Servis katmanındaki ExtractErrorMessageAsync kod tekrarını önlemek için BaseService veya HttpResponseMessage Extension Method refactoring'i.
-- Ufak arayüz cilaları.
+- Servis katmanındaki ExtractErrorMessageAsync tekrarının BaseService veya HttpResponseMessage Extension Method'una taşınması 
+  ve boş catch yerine StatusCode/log yönetiminin eklenmesi.
+- MauiProgram.cs DRY refactoring: 5 yerde tekrar eden "https://10.0.2.2:7085/" adresinin tek sabite/konfigürasyona alınması,
+  AddHttpClient + AuthHeaderHandler + DEBUG SSL bloğunun yardımcı extension metoda taşınması ve 
+- HttpClient için özel Timeout (10-15 sn civarı) belirlenmesi.
+- Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi.
+- Login ekranına "Şifremi Unuttum" akışının eklenmesi.
+- Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
+- MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: feat/maui-profile-settings <---
+---> Branch: feat/maui-profile-settings (tamamlandı) <---
+
+ 17.12.2026 (PersonalInfo ViewModel/View, 401 Fix & Timeout Test): PersonalInfoViewModel (LoadProfileAsync, 
+ UpdateProfileAsync, Trim ve IsNullOrWhiteSpace ön validasyonu), PersonalInfoView.xaml / .xaml.cs 
+ (Compiled Binding, OnAppearing tetiklemesi ve alan etiketleri) oluşturuldu; MauiProgram.cs DI ve 
+ AppShell rota kayıtları eklendi. ProfileView Hub ekranına "Kullanıcı Bilgilerim" kartı ve 
+ GoToPersonalInfoCommand eklendi; LoginView.xaml giriş alanlarına Label eklendi. Test sırasında alınan 
+ 401 Unauthorized hatası breakpoint ile incelenip giden Headers'ın boş olduğu görülerek MauiProgram.cs 
+ içinde IUserService kaydına .AddHttpMessageHandler<Handlers.AuthHeaderHandler>() eklendi. API süreci 
+ ayrıca kapatılarak (Start without debugging) dayanıklılık testi yapıldı; varsayılan 100 sn Timeout 
+ sonrası hata uyarısı ve ekran kilidinin açılması doğrulandı (kısa Timeout ayarı refactoring backlog'una 
+ eklendi).
 
  14.12.2026 (User Profile Service & Models): API'den dönen veri taşımayan IResult cevaplarını karşılamak 
  için generic olmayan ApiResponse taban sınıfı oluşturuldu ve ApiResponse<T> bu sınıftan türetilerek 
