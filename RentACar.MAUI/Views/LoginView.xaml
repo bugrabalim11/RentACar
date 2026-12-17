@@ -10,10 +10,12 @@
 
         <Label Text="RentACar'a Hoş Geldiniz!" FontSize="24" HorizontalOptions="Center" FontAttributes="Bold"/>
 
+        <Label Text="E-posta Adresiniz"/>
         <Entry Placeholder="E-posta adresiniz" 
                Text="{Binding Email}"
                Keyboard="Email" />
-
+        
+        <Label Text="Şifreniz"/>
         <Entry Placeholder="Şifreniz" 
                Text="{Binding Password}"
                IsPassword="True"
