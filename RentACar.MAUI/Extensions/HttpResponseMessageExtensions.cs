@@ -16,10 +16,14 @@ namespace RentACar.MAUI.Extensions
         {
             try
             {
-                var error = await httpResponseMessage.Content.ReadFromJsonAsync<ApiResponse>();
-                if (!string.IsNullOrWhiteSpace(error?.Message))
+                var errorDetails = await httpResponseMessage.Content.ReadFromJsonAsync<ErrorDetails>();
+                if (errorDetails?.ValidationErrors != null && errorDetails.ValidationErrors.Any())
                 {
-                    return error.Message;
+                    return string.Join(Environment.NewLine, errorDetails.ValidationErrors);
+                }
+                if (!string.IsNullOrWhiteSpace(errorDetails?.Message))
+                {
+                    return errorDetails.Message;
                 }
             }
             catch (Exception ex)
@@ -29,7 +33,7 @@ namespace RentACar.MAUI.Extensions
             return httpResponseMessage.StatusCode switch
             {
                 HttpStatusCode.Unauthorized => "Oturum süreniz dolmuş veya yetkiniz yok.",
-                HttpStatusCode.Forbidden => "Bu işkem için yetkiniz yok.",
+                HttpStatusCode.Forbidden => "Bu işlem için yetkiniz yok.",
                 HttpStatusCode.BadRequest => "Geçersiz istek.",
                 HttpStatusCode.NotFound => "İstenen kaynak sunucuda bulunamadı.",
                 HttpStatusCode.TooManyRequests => "Kısa sürede çok fazla istek gönderildi.",

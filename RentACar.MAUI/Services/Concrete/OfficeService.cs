@@ -20,7 +20,7 @@ namespace RentACar.MAUI.Services.Concrete
             if (!response.IsSuccessStatusCode)
             {
                 var errorMessage = await response.ExtractErrorMessageAsync();
-                return new ApiResponse<List<OfficeResultDto>> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
+                return new ApiResponse<List<OfficeResultDto>> { Success = false, Message = errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<List<OfficeResultDto>>>();
             if (responseJson == null)

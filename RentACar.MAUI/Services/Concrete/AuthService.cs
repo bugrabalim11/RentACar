@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Models;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Net.Http.Json;
 using System.Text;
@@ -47,29 +48,8 @@ namespace RentACar.MAUI.Services.Concrete
                 }
                 return new ApiResponse<TokenResponseDto> { Success = false, Message = "Sunucudan geçersiz yanıt alındı." };
             }
-            var errorMessage = await ReadErrorMessageAsync(response, "Kayıt işlemi başarısız oldu.");
+            var errorMessage = await response.ExtractErrorMessageAsync();
             return new ApiResponse<TokenResponseDto> { Success = false, Message = errorMessage };
-        }
-
-        private async Task<string> ReadErrorMessageAsync(HttpResponseMessage response, string fallbackMessage)
-        {
-            try
-            {
-                var errorDetails = await response.Content.ReadFromJsonAsync<ErrorDetails>();
-                if (errorDetails?.ValidationErrors != null && errorDetails.ValidationErrors.Any())
-                {
-                    return string.Join(Environment.NewLine, errorDetails.ValidationErrors);
-                }
-                if (!string.IsNullOrWhiteSpace(errorDetails?.Message))
-                {
-                    return errorDetails.Message;
-                }
-            }
-            catch (Exception ex) when (ex is JsonException or NotSupportedException)
-            {
-                return fallbackMessage;
-            }
-            return fallbackMessage;
         }
     }
 }
