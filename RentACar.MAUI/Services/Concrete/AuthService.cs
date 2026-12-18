@@ -20,7 +20,7 @@ namespace RentACar.MAUI.Services.Concrete
             var jsonData = JsonSerializer.Serialize(loginRequestDto);
             var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.PostAsync("api/auths/login", content);
+            using var response = await _httpClient.PostAsync("api/auths/login", content);
             if (response.IsSuccessStatusCode)
             {
                 var jsonResponse = await response.Content.ReadAsStringAsync();
@@ -37,7 +37,7 @@ namespace RentACar.MAUI.Services.Concrete
 
         public async Task<ApiResponse<TokenResponseDto>> RegisterAsync(RegisterRequestDto registerRequestDto)
         {
-            var response = await _httpClient.PostAsJsonAsync("api/auths/register", registerRequestDto);
+            using var response = await _httpClient.PostAsJsonAsync("api/auths/register", registerRequestDto);
             if (response.IsSuccessStatusCode)
             {
                 var tokenData = await response.Content.ReadFromJsonAsync<TokenResponseDto>();

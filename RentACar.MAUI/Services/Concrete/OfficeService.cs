@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Models;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Net.Http.Json;
 
@@ -15,10 +16,10 @@ namespace RentACar.MAUI.Services.Concrete
 
         public async Task<ApiResponse<List<OfficeResultDto>>> GetAllOfficesAsync()
         {
-            var response = await _httpClient.GetAsync("api/offices");
+            using var response = await _httpClient.GetAsync("api/offices");
             if (!response.IsSuccessStatusCode)
             {
-                var errorMessage = await response.Content.ReadAsStringAsync();
+                var errorMessage = await response.ExtractErrorMessageAsync();
                 return new ApiResponse<List<OfficeResultDto>> { Success = false, Message = string.IsNullOrWhiteSpace(errorMessage) ? "Sunucu beklenmeyen bir hata döndü." : errorMessage };
             }
             var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse<List<OfficeResultDto>>>();
