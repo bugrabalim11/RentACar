@@ -1,19 +1,40 @@
-Sıradaki Adım: Yeni bir refactoring branch'i açılarak servislerdeki ExtractErrorMessageAsync kod tekrarı 
-(Extension Method / BaseService + boş catch yerine StatusCode/anlamlı hata yönetimi) ve 
-MauiProgram.cs içindeki tekrar eden API URL / HttpClient-AuthHeaderHandler kayıtları tek merkezde toplanacak; 
-ayrıca HttpClient için makul bir Timeout süresi tanımlanacak. Ardından Güvenlik (Şifre Değiştirme) ve Hesabı Sil adımlarına geçilecek.
+Sıradaki Adım: refactor/maui-service-cleanup dalı master'a birleştirildikten sonra yeni bir feature branch açılacak;
+Profil ekranına Güvenlik (Şifre Değiştirme) ve Hesabı Sil (DeleteMyAccount) modülleri uçtan uca eklenecek.
 Not / Backlog:
-- Servis katmanındaki ExtractErrorMessageAsync tekrarının BaseService veya HttpResponseMessage Extension Method'una taşınması 
-  ve boş catch yerine StatusCode/log yönetiminin eklenmesi.
-- MauiProgram.cs DRY refactoring: 5 yerde tekrar eden "https://10.0.2.2:7085/" adresinin tek sabite/konfigürasyona alınması,
-  AddHttpClient + AuthHeaderHandler + DEBUG SSL bloğunun yardımcı extension metoda taşınması ve 
-- HttpClient için özel Timeout (10-15 sn civarı) belirlenmesi.
 - Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: feat/maui-profile-settings (tamamlandı) <---
+---> Branch: refactor/maui-service-cleanup (tamamlandı) <---
+
+ 19.12.2026 (Login/Car Standartlaştırma, MauiProgram DRY, 15 sn Timeout & ExceptionExtensions): 
+ AuthService.LoginAsync ve CarService.GetAllCarsAsync metotları standart ApiResponse<T> zarfı, 
+ using var response ve merkezi ExtractErrorMessageAsync yapısına geçirildi; AuthService 
+ (Login/Register), LoginViewModel, RegisterViewModel ve DashboardViewModel Early Return 
+ (Guard Clause) kalıbıyla sadeleştirildi, LoginViewModel e-posta alanına Trim eklendi. 
+ Constants/ApiConstants (#if DEBUG/#else BaseUrl ve 15 sn Timeout) ile 
+ Extensions/ServiceCollectionExtensions (AddApiClient<TInterface, TImplementation> generic 
+ extension metodu; BaseAddress, Timeout, #if DEBUG SSL ve opsiyonel AuthHeaderHandler) 
+ oluşturularak MauiProgram.cs içindeki 5 tekrarlı HttpClient kaydı tek satırlık yapıya indirildi. 
+ Extensions/ExceptionExtensions.ToUserFriendlyMessage metodu (Debug.WriteLine teknik log + 
+ TaskCanceledException / HttpRequestException / genel Türkçe mesaj switch pattern matching) 
+ eklenip 8 ViewModel'de ham ex.Message kullanımı kaldırıldı. XML summary dokümantasyonları 
+ tamamlandı; normal akış ve API kapalıyken 15 saniyelik Timeout + Türkçe uyarı mesajı 
+ dayanıklılık testleri doğrulandı.
+
+ 18.12.2026 (HttpResponseMessageExtensions & Servis Hata Yönetimi Refactoring): Extensions 
+ klasörü altında HttpResponseMessageExtensions.ExtractErrorMessageAsync extension metodu 
+ oluşturuldu. Metot, ErrorDetails modeli üzerinden FluentValidation kaynaklı çoklu 
+ ValidationErrors listesini satır satır birleştirecek, yoksa tekil Message alanını, o da yoksa 
+ modern switch expression ile yaygın HttpStatusCode değerlerine (400, 401, 403, 404, 429, 500, 
+ 503 ve fallback durum kodu) göre kullanıcı dostu mesaj dönecek şekilde yapılandırıldı; JSON 
+ ayrıştırma hataları Debug.WriteLine ile loglandı. UserService, RentalService, OfficeService, 
+ CarService (GetCarDetailAsync) ve AuthService (RegisterAsync) merkezi ExtractErrorMessageAsync 
+ metoduna geçirildi; tekrar eden özel ExtractErrorMessageAsync / ReadErrorMessageAsync metotları 
+ kaldırıldı ve HTTP yanıt nesnelerinde using var response ile kaynak temizliği sağlandı.
+
+---> Branch: master (feat/maui-profile-settings tamamlandı) <---
 
  17.12.2026 (PersonalInfo ViewModel/View, 401 Fix & Timeout Test): PersonalInfoViewModel (LoadProfileAsync, 
  UpdateProfileAsync, Trim ve IsNullOrWhiteSpace ön validasyonu), PersonalInfoView.xaml / .xaml.cs 

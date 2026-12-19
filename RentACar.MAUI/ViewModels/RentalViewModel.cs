@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Models;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -109,7 +110,7 @@ namespace RentACar.MAUI.ViewModels
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Hata", $"Araç kiralama işlemi sırasında hata oluştu: {ex.Message}");
+                await _dialogService.ShowAlertAsync("Hata", ex.ToUserFriendlyMessage());
             }
             finally
             {
@@ -136,7 +137,7 @@ namespace RentACar.MAUI.ViewModels
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Hata", $"Ofisler yüklenirken hata oluştu: {ex.Message}");
+                await _dialogService.ShowAlertAsync("Hata", ex.ToUserFriendlyMessage());
             }
             finally
             {
