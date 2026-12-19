@@ -1,6 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
+using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Handlers;
 using RentACar.MAUI.Services.Abstract;
 using RentACar.MAUI.Services.Concrete;
+using RentACar.MAUI.ViewModels;
+using RentACar.MAUI.Views;
 
 namespace RentACar.MAUI
 {
@@ -21,94 +25,31 @@ namespace RentACar.MAUI
             builder.Logging.AddDebug();
 #endif
             // --- DEPENDENCY INJECTION & HTTP CLIENT REGISTRATION ---
-            builder.Services.AddHttpClient<IAuthService, AuthService>(client =>
-            {
-                // Android emülatörü yerel makineye 10.0.2.2 üzerinden erişir.
-                client.BaseAddress = new Uri("https://10.0.2.2:7085/");
-            })
-            .ConfigurePrimaryHttpMessageHandler(() =>
-            {
-                var handler = new HttpClientHandler();
-#if DEBUG
-                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#endif
-                return handler;
-            });
+            builder.Services.AddApiClient<IAuthService, AuthService>(requiresAuth: false);
+            builder.Services.AddApiClient<IOfficeService, OfficeService>(requiresAuth: false);
+            builder.Services.AddApiClient<ICarService, CarService>();
+            builder.Services.AddApiClient<IRentalService, RentalService>();
+            builder.Services.AddApiClient<IUserService, UserService>();
 
-            builder.Services.AddHttpClient<ICarService, CarService>(client =>
-            {
-                client.BaseAddress = new Uri("https://10.0.2.2:7085/");
-            })
-           .AddHttpMessageHandler<Handlers.AuthHeaderHandler>()
-           .ConfigurePrimaryHttpMessageHandler(() =>
-           {
-               var handler = new HttpClientHandler();
-#if DEBUG
-               handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#endif
-               return handler;
-           });
-
-            builder.Services.AddHttpClient<IRentalService, RentalService>(client =>
-            {
-                client.BaseAddress = new Uri("https://10.0.2.2:7085/");
-            })
-           .AddHttpMessageHandler<Handlers.AuthHeaderHandler>()
-           .ConfigurePrimaryHttpMessageHandler(() =>
-           {
-               var handler = new HttpClientHandler();
-#if DEBUG
-               handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#endif
-               return handler;
-           });
-
-            builder.Services.AddHttpClient<IUserService, UserService>(client =>
-            {
-                client.BaseAddress = new Uri("https://10.0.2.2:7085/");
-            })
-           .AddHttpMessageHandler<Handlers.AuthHeaderHandler>()
-           .ConfigurePrimaryHttpMessageHandler(() =>
-           {
-               var handler = new HttpClientHandler();
-#if DEBUG
-               handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#endif
-               return handler;
-           });
-
-            builder.Services.AddHttpClient<IOfficeService, OfficeService>(client =>
-            {
-                client.BaseAddress = new Uri("https://10.0.2.2:7085/");
-            })
-            .ConfigurePrimaryHttpMessageHandler(() =>
-            {
-                var handler = new HttpClientHandler();
-#if DEBUG
-                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#endif
-                return handler;
-            });
-
-            builder.Services.AddTransient<Handlers.AuthHeaderHandler>();
-            builder.Services.AddTransient<ViewModels.LoginViewModel>();
-            builder.Services.AddTransient<Views.LoginView>();
-            builder.Services.AddTransient<ViewModels.DashboardViewModel>();
-            builder.Services.AddTransient<Views.DashboardView>();
-            builder.Services.AddTransient<ViewModels.CarDetailViewModel>();
-            builder.Services.AddTransient<Views.CarDetailView>();
-            builder.Services.AddTransient<ViewModels.RentalViewModel>();
-            builder.Services.AddTransient<Views.RentalView>();
-            builder.Services.AddTransient<ViewModels.RegisterViewModel>();
-            builder.Services.AddTransient<Views.RegisterView>();
-            builder.Services.AddTransient<ViewModels.ProfileViewModel>();
-            builder.Services.AddTransient<Views.ProfileView>();
-            builder.Services.AddTransient<ViewModels.RentalDetailViewModel>();
-            builder.Services.AddTransient<Views.RentalDetailView>();
-            builder.Services.AddTransient<ViewModels.MyRentalViewModel>();
-            builder.Services.AddTransient<Views.MyRentalView>();
-            builder.Services.AddTransient<ViewModels.PersonalInfoViewModel>();
-            builder.Services.AddTransient<Views.PersonalInfoView>();
+            builder.Services.AddTransient<AuthHeaderHandler>();
+            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<LoginView>();
+            builder.Services.AddTransient<DashboardViewModel>();
+            builder.Services.AddTransient<DashboardView>();
+            builder.Services.AddTransient<CarDetailViewModel>();
+            builder.Services.AddTransient<CarDetailView>();
+            builder.Services.AddTransient<RentalViewModel>();
+            builder.Services.AddTransient<RentalView>();
+            builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<RegisterView>();
+            builder.Services.AddTransient<ProfileViewModel>();
+            builder.Services.AddTransient<ProfileView>();
+            builder.Services.AddTransient<RentalDetailViewModel>();
+            builder.Services.AddTransient<RentalDetailView>();
+            builder.Services.AddTransient<MyRentalViewModel>();
+            builder.Services.AddTransient<MyRentalView>();
+            builder.Services.AddTransient<PersonalInfoViewModel>();
+            builder.Services.AddTransient<PersonalInfoView>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ITokenService, TokenService>();
