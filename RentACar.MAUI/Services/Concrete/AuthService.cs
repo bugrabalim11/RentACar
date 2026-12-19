@@ -2,8 +2,6 @@
 using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
 
 namespace RentACar.MAUI.Services.Concrete
 {
@@ -16,40 +14,36 @@ namespace RentACar.MAUI.Services.Concrete
             _httpClient = httpClient;
         }
 
-        public async Task<TokenResponseDto?> LoginAsync(LoginRequestDto loginRequestDto)
+        public async Task<ApiResponse<TokenResponseDto>> LoginAsync(LoginRequestDto loginRequestDto)
         {
-            var jsonData = JsonSerializer.Serialize(loginRequestDto);
-            var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
-
-            using var response = await _httpClient.PostAsync("api/auths/login", content);
-            if (response.IsSuccessStatusCode)
+            using var response = await _httpClient.PostAsJsonAsync("api/auths/login", loginRequestDto);
+            if (!response.IsSuccessStatusCode)
             {
-                var jsonResponse = await response.Content.ReadAsStringAsync();
-                var tokenData = JsonSerializer.Deserialize<TokenResponseDto>(jsonResponse, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-
-                return tokenData;
+                var errorMessage = await response.ExtractErrorMessageAsync();
+                return new ApiResponse<TokenResponseDto> { Success = false, Message = errorMessage };
             }
-
-            return null;
+            var tokenData = await response.Content.ReadFromJsonAsync<TokenResponseDto>();
+            if (tokenData == null)
+            {
+                return new ApiResponse<TokenResponseDto> { Success = false, Message = "Sunucudan geçersiz yanıt alındı." };
+            }
+            return new ApiResponse<TokenResponseDto> { Success = true, Data = tokenData };
         }
 
         public async Task<ApiResponse<TokenResponseDto>> RegisterAsync(RegisterRequestDto registerRequestDto)
         {
             using var response = await _httpClient.PostAsJsonAsync("api/auths/register", registerRequestDto);
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                var tokenData = await response.Content.ReadFromJsonAsync<TokenResponseDto>();
-                if (tokenData != null)
-                {
-                    return new ApiResponse<TokenResponseDto> { Success = true, Data = tokenData };
-                }
+                var errorMessage = await response.ExtractErrorMessageAsync();
+                return new ApiResponse<TokenResponseDto> { Success = false, Message = errorMessage };
+            }
+            var tokenData = await response.Content.ReadFromJsonAsync<TokenResponseDto>();
+            if (tokenData == null)
+            {
                 return new ApiResponse<TokenResponseDto> { Success = false, Message = "Sunucudan geçersiz yanıt alındı." };
             }
-            var errorMessage = await response.ExtractErrorMessageAsync();
-            return new ApiResponse<TokenResponseDto> { Success = false, Message = errorMessage };
+            return new ApiResponse<TokenResponseDto> { Success = true, Data = tokenData };
         }
     }
 }

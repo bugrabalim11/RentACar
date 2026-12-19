@@ -36,27 +36,26 @@ namespace RentACar.MAUI.ViewModels
 
             var requestDto = new LoginRequestDto
             {
-                Email = this.Email,
+                Email = this.Email.Trim(),
                 Password = this.Password
             };
 
             try
             {
                 IsBusy = true;
-                var responseDto = await _authService.LoginAsync(requestDto);
-                if (responseDto != null)
+                var result = await _authService.LoginAsync(requestDto);
+                if (!result.Success || result.Data == null)
                 {
-                    await _tokenService.SaveTokenAsync(responseDto.Token, responseDto.Expiration);
-                    await Shell.Current.GoToAsync("..");
+                    await _dialogService.ShowAlertAsync("Kayıt Hatası", result.Message ?? "Kayıt işlemi başarısız oldu!");
+                    return;
                 }
-                else
-                {
-                    await _dialogService.ShowAlertAsync("Hata", "E-posta veya şifre hatalı!", "Tekrar Dene");
-                }
+                await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
+                await Shell.Current.GoToAsync("..");
+
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay:{ex.Message}");
+                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay: {ex.Message}");
             }
             finally
             {

@@ -47,19 +47,18 @@ namespace RentACar.MAUI.ViewModels
             {
                 IsBusy = true;
                 var result = await _authService.RegisterAsync(requestDto);
-                if (result.Success && result.Data != null)
-                {
-                    await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
-                    await Shell.Current.GoToAsync("../..");
-                }
-                else
+                if (!result.Success || result.Data == null)
                 {
                     await _dialogService.ShowAlertAsync("Kayıt Hatası", result.Message ?? "Kayıt işlemi başarısız oldu!");
+                    return;
                 }
+                await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
+                await Shell.Current.GoToAsync("../..");
+
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay:{ex.Message}");
+                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay: {ex.Message}");
             }
             finally
             {
