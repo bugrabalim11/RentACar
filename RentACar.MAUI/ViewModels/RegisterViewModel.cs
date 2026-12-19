@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Models;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using System.Windows.Input;
 
@@ -58,7 +59,7 @@ namespace RentACar.MAUI.ViewModels
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Sunucuya ulaşılamadı. Detay: {ex.Message}");
+                await _dialogService.ShowAlertAsync("Hata", ex.ToUserFriendlyMessage());
             }
             finally
             {

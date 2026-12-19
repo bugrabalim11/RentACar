@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Models;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Models;
 using RentACar.MAUI.Services.Abstract;
 using RentACar.MAUI.Views;
 using System.Collections.ObjectModel;
@@ -43,7 +44,7 @@ namespace RentACar.MAUI.ViewModels
             }
             catch (Exception ex)
             {
-                await _dialogService.ShowAlertAsync("Bağlantı Hatası", $"Kiralamalar yüklenirken bir hata oluştu: {ex.Message}");
+                await _dialogService.ShowAlertAsync("Hata", ex.ToUserFriendlyMessage());
             }
             finally
             {
