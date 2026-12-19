@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace RentACar.MAUI.ViewModels
 {
-    public class DashboardViewModel: BaseViewModel
+    public class DashboardViewModel : BaseViewModel
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
@@ -22,14 +22,19 @@ namespace RentACar.MAUI.ViewModels
 
         public async Task LoadCarsAsync()
         {
-            if(IsBusy) return;
+            if (IsBusy) return;
             try
             {
                 IsBusy = true;
-                var carList = await _carService.GetAllCarsAsync();
+                var result = await _carService.GetAllCarsAsync();
+                if (!result.Success || result.Data == null)
+                {
+                    await _dialogService.ShowAlertAsync("Hata", result.Message ?? "Araçlar yüklenirken bir hata oluştu.");
+                    return;
+                }
 
                 Cars.Clear();
-                foreach (var car in carList)
+                foreach (var car in result.Data)
                 {
                     Cars.Add(car);
                 }
