@@ -45,5 +45,21 @@ namespace RentACar.MAUI.Services.Concrete
             }
             return responseJson;
         }
+
+        public async Task<ApiResponse> DeleteMyAccountAsync()
+        {
+            using var response = await _httpClient.DeleteAsync("api/users/profile");
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = await response.ExtractErrorMessageAsync();
+                return new ApiResponse { Success = false, Message = errorMessage };
+            }
+            var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse>();
+            if (responseJson == null)
+            {
+                return new ApiResponse { Success = false, Message = "Sunucudan beklenen yanıt alınamadı." };
+            }
+            return responseJson;
+        }
     }
 }

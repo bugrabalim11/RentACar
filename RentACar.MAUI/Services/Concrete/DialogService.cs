@@ -9,10 +9,22 @@ namespace RentACar.MAUI.Services.Concrete
     {
         public async Task ShowAlertAsync(string title, string message, string cancel = "Tamam")
         {
-            if (Application.Current?.Windows.Count > 0 && Application.Current.Windows[0].Page != null)
+            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+            if (page == null)
             {
-                await Application.Current.Windows[0].Page!.DisplayAlertAsync(title, message, cancel);
+                return;
             }
+            await page.DisplayAlertAsync(title, message, cancel);
+        }
+
+        public async Task<bool> ShowConfirmationAsync(string title, string message, string accept = "Evet", string cancel = "Hayır")
+        {
+            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+            if (page == null)
+            {
+                return false;
+            }
+            return await page.DisplayAlertAsync(title, message, accept, cancel);
         }
     }
 }

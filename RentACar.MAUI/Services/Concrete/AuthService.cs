@@ -14,6 +14,22 @@ namespace RentACar.MAUI.Services.Concrete
             _httpClient = httpClient;
         }
 
+        public async Task<ApiResponse> ChangePasswordAsync(UserChangePasswordDto userChangePasswordDto)
+        {
+            using var response = await _httpClient.PutAsJsonAsync("api/auths/change-password", userChangePasswordDto);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = await response.ExtractErrorMessageAsync();
+                return new ApiResponse { Success = false, Message = errorMessage };
+            }
+            var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse>();
+            if (responseJson == null)
+            {
+                return new ApiResponse { Success = false, Message = "Sunucudan beklenen yanıt alınamadı." };
+            }
+            return responseJson;
+        }
+
         public async Task<ApiResponse<TokenResponseDto>> LoginAsync(LoginRequestDto loginRequestDto)
         {
             using var response = await _httpClient.PostAsJsonAsync("api/auths/login", loginRequestDto);

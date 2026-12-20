@@ -25,7 +25,7 @@ namespace RentACar.MAUI
             builder.Logging.AddDebug();
 #endif
             // --- DEPENDENCY INJECTION & HTTP CLIENT REGISTRATION ---
-            builder.Services.AddApiClient<IAuthService, AuthService>(requiresAuth: false);
+            builder.Services.AddApiClient<IAuthService, AuthService>();
             builder.Services.AddApiClient<IOfficeService, OfficeService>(requiresAuth: false);
             builder.Services.AddApiClient<ICarService, CarService>();
             builder.Services.AddApiClient<IRentalService, RentalService>();
