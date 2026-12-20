@@ -1,12 +1,28 @@
-Sıradaki Adım: refactor/maui-service-cleanup dalı master'a birleştirildikten sonra yeni bir feature branch açılacak;
-Profil ekranına Güvenlik (Şifre Değiştirme) ve Hesabı Sil (DeleteMyAccount) modülleri uçtan uca eklenecek.
+Sıradaki Adım: feat/api-account-security dalı master'a birleştirildikten sonra feat/maui-account-security dalı açılacak;
+MAUI tarafında Şifre Değiştirme (ChangePassword) ve Hesabı Sil (DeleteMyAccount) akışları servis, onay diyaloğu, 
+ViewModel ve View katmanlarıyla uçtan uca eklenecek.
 Not / Backlog:
 - Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
+- Kullanıcı kayıt olduktan sonra MAUI' da customer kaydının yapılması.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: refactor/maui-service-cleanup (tamamlandı) <---
+---> Branch: feat/api-account-security (tamamlandı) <---
+
+ 20.12.2026 (Hesap Silme Aktif Kiralama Kuralı, Circular Dependency Çözümü & ChangePassword Temizliği):
+ Kullanıcının hesabını silmeden önce aktif kiralama kontrolü eklenirken UserManager -> UserBusinessRules ->
+ IRentalService -> CustomerManager -> CustomerBusinessRules -> IUserService zincirinde tespit edilen
+ Circular Dependency riski, mevcut IUserOperationClaimReferenceService standardına uygun olarak açılan
+ hafif IRentalReferenceService / RentalReferenceManager (yalnızca IRentalRepository bağımlı) yapısıyla
+ kırıldı. CheckIfUserHasActiveRentalAsync(int userId) kuralı EF Core navigation property (Customer.UserId)
+ ve (ReturnDate == null || ReturnDate >= DateTime.UtcNow) şartıyla yazılıp UserBusinessRules ve
+ UserManager.DeleteMyAccountAsync akışına bağlandı. AuthsController.ChangePassword metodundaki manuel
+ ClaimTypes.NameIdentifier okuma kodu User.GetUserId() extension metoduna geçirildi. Swagger üzerinden
+ aktif kiralamalı engelleme (400), aktif kiralamasız soft-delete + giriş engeli (200) ve ChangePassword
+ testleri doğrulandı.
+
+---> Branch: master (refactor/maui-service-cleanup tamamlandı) <---
 
  19.12.2026 (Login/Car Standartlaştırma, MauiProgram DRY, 15 sn Timeout & ExceptionExtensions): 
  AuthService.LoginAsync ve CarService.GetAllCarsAsync metotları standart ApiResponse<T> zarfı, 
