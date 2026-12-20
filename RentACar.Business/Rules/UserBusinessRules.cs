@@ -1,4 +1,5 @@
-﻿using RentACar.Core.Utilities.Results;
+﻿using RentACar.Business.Abstract;
+using RentACar.Core.Utilities.Results;
 using RentACar.DataAccess.Abstract;
 
 namespace RentACar.Business.Rules
@@ -6,10 +7,16 @@ namespace RentACar.Business.Rules
     public class UserBusinessRules
     {
         private readonly IUserRepository _userRepository;
-
-        public UserBusinessRules(IUserRepository userRepository)
+        private readonly IRentalReferenceService _rentalReferenceService;
+        public UserBusinessRules(IUserRepository userRepository, IRentalReferenceService rentalReferenceService)
         {
             _userRepository = userRepository;
+            _rentalReferenceService = rentalReferenceService;
+        }
+
+        public async Task<IResult> CheckIfUserHasActiveRentalAsync(int userId)
+        {
+            return await _rentalReferenceService.CheckIfUserHasActiveRentalAsync(userId);
         }
 
         public async Task<IResult> CheckIfEmailExistsForUpdateAsync(string email, int currentUserId)
