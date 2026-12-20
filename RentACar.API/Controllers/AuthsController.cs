@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentACar.Business.Abstract;
+using RentACar.Core.Extensions;
 using RentACar.Dtos.AuthDtos;
 using RentACar.Dtos.UserDtos;
-using System.Security.Claims;
 
 namespace RentACar.API.Controllers
 {
@@ -37,8 +37,7 @@ namespace RentACar.API.Controllers
         [HttpPut("change-password")]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordDto userForChangePasswordDto)
         {
-            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            int userId = Convert.ToInt32(userIdString);
+            int userId = User.GetUserId();
             var result = await _authService.ChangePassword(userId, userForChangePasswordDto);
             return Ok(result);
         }

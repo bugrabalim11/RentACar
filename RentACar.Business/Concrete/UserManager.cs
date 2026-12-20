@@ -34,6 +34,13 @@ namespace RentACar.Business.Concrete
             {
                 throw new BusinessException("Silinecek kullanıcı bulunamadı.");
             }
+            IResult? result = BusinessRules.Run(
+                await _userBusinessRules.CheckIfUserHasActiveRentalAsync(id)
+            );
+            if (result != null)
+            {
+                throw new BusinessException(result.Message ?? "İş kurallarında beklenmeyen bir hata oluştu!");
+            }
             await _userRepository.DeleteAsync(existingUser);
             return new SuccessResult("Kullanıcı başarıyla silindi.");
         }
