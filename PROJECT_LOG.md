@@ -1,14 +1,30 @@
-Sıradaki Adım: feat/api-account-security dalı master'a birleştirildikten sonra feat/maui-account-security dalı açılacak;
-MAUI tarafında Şifre Değiştirme (ChangePassword) ve Hesabı Sil (DeleteMyAccount) akışları servis, onay diyaloğu, 
-ViewModel ve View katmanlarıyla uçtan uca eklenecek.
+Sıradaki Adım: feat/maui-account-security dalında Şifre Değiştirme ekranı 
+(ChangePasswordViewModel, ChangePasswordView, AppShell/MauiProgram kayıtları ve ProfileView bağlantısı) geliştirilecek;
+ardından ProfileView/ProfileViewModel üzerine onay pencereli Hesabı Sil (DeleteMyAccount -> ClearToken -> misafir mod) akışı eklenip
+uçtan uca test edilecek.
 Not / Backlog:
-- Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi.
+- Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi (devam ediyor).
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
+- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması.
+- API tarafındaki IAuthService metotlarına Async son ekinin eklenmesi (naming refactoring).
 - Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Kullanıcı kayıt olduktan sonra MAUI' da customer kaydının yapılması.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: feat/api-account-security (tamamlandı) <---
+---> Branch: feat/maui-account-security (devam ediyor) <---
+
+ 20.12.2026 (MAUI Hesap Güvenliği Altyapı & Servis Katmanı):
+ master üzerinden feat/maui-account-security dalı açıldı. Backend sözleşmesine birebir uyumlu
+ UserChangePasswordDto (OldPassword, NewPassword) oluşturuldu. IAuthService/AuthService içine
+ ChangePasswordAsync (PUT api/auths/change-password), IUserService/UserService içine
+ DeleteMyAccountAsync (DELETE api/users/profile) metotları standart ApiResponse, using var response
+ ve merkezi ExtractErrorMessageAsync yapısıyla eklendi. MauiProgram.cs içinde IAuthService kaydındaki
+ requiresAuth: false parametresi kaldırılarak JWT iletimi açıldı (AuthHeaderHandler'ın token yokken
+ Login/Register isteklerini engellemediği doğrulandı). IDialogService/DialogService yapısına
+ ShowConfirmationAsync (Evet/Hayır) eklendi; her iki metot da Windows.FirstOrDefault()?.Page ile
+ null-safe ve fail-safe (sayfa yoksa false) yapıya geçirildi, uyarı penceresi canlı test edilip
+ altyapı commit'i atıldı.
+
+---> Branch: master (feat/api-account-security tamamlandı) <---
 
  20.12.2026 (Hesap Silme Aktif Kiralama Kuralı, Circular Dependency Çözümü & ChangePassword Temizliği):
  Kullanıcının hesabını silmeden önce aktif kiralama kontrolü eklenirken UserManager -> UserBusinessRules ->
