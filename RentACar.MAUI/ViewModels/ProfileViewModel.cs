@@ -18,6 +18,7 @@ namespace RentACar.MAUI.ViewModels
             GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(RegisterView)));
             GoToMyRentalsCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(MyRentalView)));
             GoToPersonalInfoCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(PersonalInfoView)));
+            GoToChangePasswordCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ChangePasswordView)));
         }
 
         public ICommand GoToLoginCommand { get; }
@@ -25,6 +26,7 @@ namespace RentACar.MAUI.ViewModels
         public ICommand GoToRegisterCommand { get; }
         public ICommand GoToMyRentalsCommand { get; }
         public ICommand GoToPersonalInfoCommand { get; }
+        public ICommand GoToChangePasswordCommand { get; }
 
         public bool IsLoggedIn { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsGuest)); } }
         public bool IsGuest => !IsLoggedIn;

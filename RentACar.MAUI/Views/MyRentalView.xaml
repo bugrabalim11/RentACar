@@ -9,9 +9,6 @@
              BackgroundColor="#F5F5F5">
     <Grid Padding="20">
         <Grid RowDefinitions="Auto,*" RowSpacing="15">
-
-            <Label Grid.Row="0" Text="Kiralamalarım" FontSize="22" FontAttributes="Bold"/>
-
             <CollectionView Grid.Row="1" EmptyView="Henüz kiralamanız bulunmamaktadır." ItemsSource="{Binding MyRentals}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:RentalResultDto">
