@@ -31,6 +31,7 @@ namespace RentACar.MAUI.ViewModels
             if (IsBusy) return;
             if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
             {
+                // TODO: açıklamayı güncelle
                 await _dialogService.ShowAlertAsync("Uyarı", "Lütfen e-posta ve şifre alanlarını doldurunuz!");
                 return;
             }
