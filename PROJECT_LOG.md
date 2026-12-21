@@ -1,16 +1,27 @@
-Sıradaki Adım: feat/maui-account-security dalında Şifre Değiştirme ekranı 
-(ChangePasswordViewModel, ChangePasswordView, AppShell/MauiProgram kayıtları ve ProfileView bağlantısı) geliştirilecek;
-ardından ProfileView/ProfileViewModel üzerine onay pencereli Hesabı Sil (DeleteMyAccount -> ClearToken -> misafir mod) akışı eklenip
-uçtan uca test edilecek.
+Sıradaki Adım: feat/maui-account-security dalında ProfileViewModel ve ProfileView üzerine onay pencereli (ShowConfirmationAsync)
+Hesabımı Sil (DeleteMyAccountAsync -> ClearToken -> misafir mod) akışı eklenecek; aktif kiralamalı engelleme ve 
+aktif kiralamasız silme senaryoları canlı test edilip dal master'a birleştirilecek.
 Not / Backlog:
-- Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi (devam ediyor).
+- Profil ekranına Hesabı Sil (DeleteMyAccount) butonunun ve akışının eklenmesi (devam ediyor; Şifre Değiştirme tamamlandı).
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması.
 - API tarafındaki IAuthService metotlarına Async son ekinin eklenmesi (naming refactoring).
-- Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
+- Ufak arayüz cilaları (ProfileView kart boşlukları, ekran tutarlılığı kontrolleri ve LoginViewModel'deki "Kayıt Hatası" metninin 
+- "Giriş Hatası" olarak düzeltilmesi).
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
 ---> Branch: feat/maui-account-security (devam ediyor) <---
+
+ 21.12.2026 (MAUI Şifre Değiştirme Ekranı & Profil Bağlantısı):
+ Mevcut BaseViewModel + ICommand/Command standardı korunarak ChangePasswordViewModel yazıldı;
+ boş alan, eski/yeni şifre eşitliği ve şifre tekrarı doğrulamaları, IAuthService.ChangePasswordAsync
+ çağrısı, merkezi hata yönetimi (ToUserFriendlyMessage) ve başarılı işlem sonrası geri yönlendirme
+ (GoToAsync("..")) akışı kuruldu. PersonalInfoView ile uyumlu Border kart tasarımına sahip
+ ChangePasswordView (IsPassword="True", Keyboard="Password", IsBusy/IsNotBusy bağlamaları)
+ geliştirildi; MauiProgram.cs (AddTransient) ve AppShell.xaml.cs rota kayıtları tamamlandı.
+ ProfileViewModel (GoToChangePasswordCommand) ve ProfileView (IsLoggedIn alanında "Şifremi Değiştir"
+ kartı) üzerinden ekran bağlantısı sağlandı. Emülatörde istemci doğrulama, hatalı mevcut şifre ve
+ başarılı şifre güncelleme senaryoları canlı test edilip commit'lendi.
 
  20.12.2026 (MAUI Hesap Güvenliği Altyapı & Servis Katmanı):
  master üzerinden feat/maui-account-security dalı açıldı. Backend sözleşmesine birebir uyumlu
