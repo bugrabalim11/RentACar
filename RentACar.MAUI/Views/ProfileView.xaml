@@ -82,13 +82,22 @@
                     </Grid>
                 </Border>
             </VerticalStackLayout>
-            <Button Grid.Row="1"
-                    Text="Çıkış Yap"
-                    Command="{Binding GoToLogoutCommand}"
-                    IsEnabled="{Binding IsNotBusy}"
-                    BackgroundColor="#c0392b"
-                    TextColor="White"
-                    CornerRadius="8" />
+            <VerticalStackLayout Grid.Row="1" Spacing="10">
+                <Button Text="Çıkış Yap"
+                        Command="{Binding GoToLogoutCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        BackgroundColor="#c0392b"
+                        TextColor="White"
+                        CornerRadius="8" />
+                <Button Text="Hesabımı Sil"
+                        Command="{Binding DeleteMyAccountCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        BackgroundColor="Transparent"
+                        TextColor="#c0392b"
+                        BorderColor="#c0392b"
+                        BorderWidth="1"
+                        CornerRadius="8" />
+            </VerticalStackLayout>
         </Grid>
         <ActivityIndicator IsRunning="{Binding IsBusy}"
                    IsVisible="{Binding IsBusy}"

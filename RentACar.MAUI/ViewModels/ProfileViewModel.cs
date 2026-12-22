@@ -1,4 +1,5 @@
-﻿using RentACar.MAUI.Services.Abstract;
+﻿using RentACar.MAUI.Extensions;
+using RentACar.MAUI.Services.Abstract;
 using RentACar.MAUI.Views;
 using System.Windows.Input;
 
@@ -8,25 +9,29 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly ITokenService _tokenService;
         private readonly IDialogService _dialogService;
+        private readonly IUserService _userService;
 
-        public ProfileViewModel(ITokenService tokenService, IDialogService dialogService)
+        public ProfileViewModel(ITokenService tokenService, IDialogService dialogService, IUserService userService)
         {
             _tokenService = tokenService;
             _dialogService = dialogService;
+            _userService = userService;
             GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(LoginView)));
-            GoToLogoutCommand = new Command(async () => await LogoutAsync());
             GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(RegisterView)));
             GoToMyRentalsCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(MyRentalView)));
             GoToPersonalInfoCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(PersonalInfoView)));
             GoToChangePasswordCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ChangePasswordView)));
+            GoToLogoutCommand = new Command(async () => await LogoutAsync());
+            DeleteMyAccountCommand = new Command(async () => await DeleteMyAccountAsync());
         }
 
         public ICommand GoToLoginCommand { get; }
-        public ICommand GoToLogoutCommand { get; }
         public ICommand GoToRegisterCommand { get; }
         public ICommand GoToMyRentalsCommand { get; }
         public ICommand GoToPersonalInfoCommand { get; }
         public ICommand GoToChangePasswordCommand { get; }
+        public ICommand GoToLogoutCommand { get; }
+        public ICommand DeleteMyAccountCommand { get; }
 
         public bool IsLoggedIn { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsGuest)); } }
         public bool IsGuest => !IsLoggedIn;
@@ -42,6 +47,37 @@ namespace RentACar.MAUI.ViewModels
             _tokenService.ClearToken();
             IsLoggedIn = false;
             await _dialogService.ShowAlertAsync("Bilgi", "Başarıyla çıkış yapıldı.");
+        }
+
+        private async Task DeleteMyAccountAsync()
+        {
+            if (IsBusy) return;
+            bool isConfirmed = await _dialogService.ShowConfirmationAsync("Uyarı", "Hesabınızı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.");
+            if (!isConfirmed)
+            {
+                return;
+            }
+            try
+            {
+                IsBusy = true;
+                var result = await _userService.DeleteMyAccountAsync();
+                if (!result.Success)
+                {
+                    await _dialogService.ShowAlertAsync("Hata", result.Message ?? "Hesap silme işlemi başarısız oldu.");
+                    return;
+                }
+                _tokenService.ClearToken();
+                IsLoggedIn = false;
+                await _dialogService.ShowAlertAsync("Başarılı", "Hesabınız başarıyla silindi ve çıkış yapıldı.");
+            }
+            catch (Exception ex)
+            {
+                await _dialogService.ShowAlertAsync("Hata", ex.ToUserFriendlyMessage());
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
     }
 }
