@@ -6,5 +6,6 @@
     public interface IDialogService
     {
         Task ShowAlertAsync(string title, string message, string cancel = "Tamam");
+        Task<bool> ShowConfirmationAsync(string title, string message, string accept = "Evet", string cancel= "Hayır");
     }
 }

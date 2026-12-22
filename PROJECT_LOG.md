@@ -1,14 +1,49 @@
-Sıradaki Adım: feat/api-account-security dalı master'a birleştirildikten sonra feat/maui-account-security dalı açılacak;
-MAUI tarafında Şifre Değiştirme (ChangePassword) ve Hesabı Sil (DeleteMyAccount) akışları servis, onay diyaloğu, 
-ViewModel ve View katmanlarıyla uçtan uca eklenecek.
+Sıradaki Adım: RentACar genel mimari incelemesi (röntgen) yapılacak; ardından Login ekranına "Şifremi Unuttum" akışı ve 
+kayıt sonrası MAUI tarafında otomatik customer profili oluşturma süreçlerine geçilecek.
 Not / Backlog:
-- Profil ekranına Güvenlik (Şifre değiştirme) ve Hesabı Sil (DeleteMyAccount) menülerinin eklenmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
-- Ufak arayüz cilaları (ör. ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Kullanıcı kayıt olduktan sonra MAUI' da customer kaydının yapılması.
+- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması.
+- API tarafındaki IAuthService metotlarına Async son ekinin eklenmesi (naming refactoring).
+- Ufak arayüz cilaları (ProfileView kart boşlukları, ekran tutarlılığı kontrolleri ve 
+- LoginViewModel'deki "Kayıt Hatası" metninin "Giriş Hatası" olarak düzeltilmesi).
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: feat/api-account-security (tamamlandı) <---
+---> Branch: feat/maui-account-security (tamamlandı) <---
+
+ 22.12.2026 (MAUI Hesabımı Sil Akışı & Dal Birleştirme):
+ ProfileViewModel içine IUserService bağımlılığı ve DeleteMyAccountCommand eklendi.
+ ShowConfirmationAsync ile kullanıcı onayı alındıktan sonra DeleteMyAccountAsync çağrısı,
+ başarısız durumda (ör. aktif kiralama engeli) token'ı korumaya devam eden erken çıkış,
+ başarılı durumda ise ClearToken -> IsLoggedIn = false (misafir mod) akışı kuruldu.
+ ProfileView.xaml içinde Çıkış Yap ve Hesabımı Sil butonları Grid.Row="1" altında
+ VerticalStackLayout (Spacing="10") ile ayrıştırılıp çerçeveli (BorderWidth="1") görsel
+ hiyerarşi sağlandı. Vazgeçme, aktif kiralamalı engelleme ve aktif kiralamasız silme
+ senaryoları canlı test edilip dal master'a birleştirildi.
+
+ 21.12.2026 (MAUI Şifre Değiştirme Ekranı & Profil Bağlantısı):
+ Mevcut BaseViewModel + ICommand/Command standardı korunarak ChangePasswordViewModel yazıldı;
+ boş alan, eski/yeni şifre eşitliği ve şifre tekrarı doğrulamaları, IAuthService.ChangePasswordAsync
+ çağrısı, merkezi hata yönetimi (ToUserFriendlyMessage) ve başarılı işlem sonrası geri yönlendirme
+ (GoToAsync("..")) akışı kuruldu. PersonalInfoView ile uyumlu Border kart tasarımına sahip
+ ChangePasswordView (IsPassword="True", Keyboard="Password", IsBusy/IsNotBusy bağlamaları)
+ geliştirildi; MauiProgram.cs (AddTransient) ve AppShell.xaml.cs rota kayıtları tamamlandı.
+ ProfileViewModel (GoToChangePasswordCommand) ve ProfileView (IsLoggedIn alanında "Şifremi Değiştir"
+ kartı) üzerinden ekran bağlantısı sağlandı. Emülatörde istemci doğrulama, hatalı mevcut şifre ve
+ başarılı şifre güncelleme senaryoları canlı test edilip commit'lendi.
+
+ 20.12.2026 (MAUI Hesap Güvenliği Altyapı & Servis Katmanı):
+ master üzerinden feat/maui-account-security dalı açıldı. Backend sözleşmesine birebir uyumlu
+ UserChangePasswordDto (OldPassword, NewPassword) oluşturuldu. IAuthService/AuthService içine
+ ChangePasswordAsync (PUT api/auths/change-password), IUserService/UserService içine
+ DeleteMyAccountAsync (DELETE api/users/profile) metotları standart ApiResponse, using var response
+ ve merkezi ExtractErrorMessageAsync yapısıyla eklendi. MauiProgram.cs içinde IAuthService kaydındaki
+ requiresAuth: false parametresi kaldırılarak JWT iletimi açıldı (AuthHeaderHandler'ın token yokken
+ Login/Register isteklerini engellemediği doğrulandı). IDialogService/DialogService yapısına
+ ShowConfirmationAsync (Evet/Hayır) eklendi; her iki metot da Windows.FirstOrDefault()?.Page ile
+ null-safe ve fail-safe (sayfa yoksa false) yapıya geçirildi, uyarı penceresi canlı test edilip
+ altyapı commit'i atıldı.
+
+---> Branch: master (feat/api-account-security tamamlandı) <---
 
  20.12.2026 (Hesap Silme Aktif Kiralama Kuralı, Circular Dependency Çözümü & ChangePassword Temizliği):
  Kullanıcının hesabını silmeden önce aktif kiralama kontrolü eklenirken UserManager -> UserBusinessRules ->

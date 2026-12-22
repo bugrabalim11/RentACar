@@ -6,5 +6,6 @@ namespace RentACar.MAUI.Services.Abstract
     {
         Task<ApiResponse<UserResultDto>> GetMyProfileAsync();
         Task<ApiResponse> UpdateMyProfileAsync(UserProfileUpdateDto userProfileUpdateDto);
+        Task<ApiResponse> DeleteMyAccountAsync();
     }
 }

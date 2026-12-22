@@ -6,5 +6,6 @@ namespace RentACar.MAUI.Services.Abstract
     {
         Task<ApiResponse<TokenResponseDto>> LoginAsync(LoginRequestDto loginRequestDto);
         Task<ApiResponse<TokenResponseDto>> RegisterAsync(RegisterRequestDto registerRequestDto);
+        Task<ApiResponse> ChangePasswordAsync(UserChangePasswordDto changePasswordDto);
     }
 }
