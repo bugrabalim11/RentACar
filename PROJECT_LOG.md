@@ -1,16 +1,24 @@
-Sıradaki Adım: feat/maui-account-security dalında ProfileViewModel ve ProfileView üzerine onay pencereli (ShowConfirmationAsync)
-Hesabımı Sil (DeleteMyAccountAsync -> ClearToken -> misafir mod) akışı eklenecek; aktif kiralamalı engelleme ve 
-aktif kiralamasız silme senaryoları canlı test edilip dal master'a birleştirilecek.
+Sıradaki Adım: RentACar genel mimari incelemesi (röntgen) yapılacak; ardından Login ekranına "Şifremi Unuttum" akışı ve 
+kayıt sonrası MAUI tarafında otomatik customer profili oluşturma süreçlerine geçilecek.
 Not / Backlog:
-- Profil ekranına Hesabı Sil (DeleteMyAccount) butonunun ve akışının eklenmesi (devam ediyor; Şifre Değiştirme tamamlandı).
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması.
 - API tarafındaki IAuthService metotlarına Async son ekinin eklenmesi (naming refactoring).
-- Ufak arayüz cilaları (ProfileView kart boşlukları, ekran tutarlılığı kontrolleri ve LoginViewModel'deki "Kayıt Hatası" metninin 
-- "Giriş Hatası" olarak düzeltilmesi).
+- Ufak arayüz cilaları (ProfileView kart boşlukları, ekran tutarlılığı kontrolleri ve 
+- LoginViewModel'deki "Kayıt Hatası" metninin "Giriş Hatası" olarak düzeltilmesi).
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> Branch: feat/maui-account-security (devam ediyor) <---
+---> Branch: feat/maui-account-security (tamamlandı) <---
+
+ 22.12.2026 (MAUI Hesabımı Sil Akışı & Dal Birleştirme):
+ ProfileViewModel içine IUserService bağımlılığı ve DeleteMyAccountCommand eklendi.
+ ShowConfirmationAsync ile kullanıcı onayı alındıktan sonra DeleteMyAccountAsync çağrısı,
+ başarısız durumda (ör. aktif kiralama engeli) token'ı korumaya devam eden erken çıkış,
+ başarılı durumda ise ClearToken -> IsLoggedIn = false (misafir mod) akışı kuruldu.
+ ProfileView.xaml içinde Çıkış Yap ve Hesabımı Sil butonları Grid.Row="1" altında
+ VerticalStackLayout (Spacing="10") ile ayrıştırılıp çerçeveli (BorderWidth="1") görsel
+ hiyerarşi sağlandı. Vazgeçme, aktif kiralamalı engelleme ve aktif kiralamasız silme
+ senaryoları canlı test edilip dal master'a birleştirildi.
 
  21.12.2026 (MAUI Şifre Değiştirme Ekranı & Profil Bağlantısı):
  Mevcut BaseViewModel + ICommand/Command standardı korunarak ChangePasswordViewModel yazıldı;
