@@ -31,7 +31,6 @@ namespace RentACar.MAUI.ViewModels
             if (IsBusy) return;
             if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
             {
-                // TODO: açıklamayı güncelle
                 await _dialogService.ShowAlertAsync("Uyarı", "Lütfen e-posta ve şifre alanlarını doldurunuz!");
                 return;
             }
@@ -48,7 +47,7 @@ namespace RentACar.MAUI.ViewModels
                 var result = await _authService.LoginAsync(requestDto);
                 if (!result.Success || result.Data == null)
                 {
-                    await _dialogService.ShowAlertAsync("Kayıt Hatası", result.Message ?? "Kayıt işlemi başarısız oldu!");
+                    await _dialogService.ShowAlertAsync("Giriş Hatası", result.Message ?? "Giriş işlemi başarısız oldu!");
                     return;
                 }
                 await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
