@@ -1,11 +1,13 @@
-Sıradaki Adım: master üzerinden feat/maui-customer-onboarding dalı açılacak; kullanıcı kayıt olduktan sonra MAUI tarafında 
-Customer profili oluşturma akışı (DTO, servis, ViewModel/View) geliştirilecek. Ardından sırasıyla:
+Sıradaki Adım: feat/maui-customer-onboarding dalında (opsiyonel) TotalRentals bilgisinin Sürücü Bilgileri kartında 
+read-only gösterilmesi ve araç kiralama ekranında müşteri profili olmayan kullanıcının PersonalInfoView'a yönlendirilmesi 
+tamamlanıp dal master'a birleştirilecek. Ardından sırasıyla:
 1) Müşteri iletişim/şikayet-tavsiye (ContactMessage) akışı,
 2) Refresh Token altyapısı tamamlanacak;
 sonrasında genel mimari röntgen çekilip son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması (sıradaki).
+- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması 
+  (devam ediyor; profil ekranı tamamlandı, kiralama yönlendirmesi kaldı).
 - Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi.
 - Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
@@ -13,7 +15,21 @@ Not / Backlog:
 - Genel mimari inceleme (röntgen) ve son dokunuşlar.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> refactor/general-cleanup (tamamlandı) <---
+---> feat/maui-customer-onboarding (devam ediyor) <---
+
+ 23.12.2026 (MAUI Customer Altyapısı & PersonalInfoView Sürücü Bilgileri Kartı):
+ master üzerinden feat/maui-customer-onboarding dalı açıldı. CustomerDetailDto, CustomerCreateDto
+ ve CustomerUpdateMyProfileDto modelleri ile ICustomerService / CustomerService (GetMyCustomerProfileAsync,
+ AddAsync, UpdateMyProfileAsync) JWT tabanlı AddApiClient kaydıyla oluşturuldu.
+ PersonalInfoViewModel içine ICustomerService enjekte edilerek sayfa açılışında çift yükleme,
+ HasCustomerProfile bayrağına bağlı dinamik buton metni (CustomerButtonText) ve POST/PUT ayrımı
+ yapan SaveCustomerProfileAsync akışı eklendi. PersonalInfoView.xaml üzerine ikinci Border kartı
+ ("Sürücü Bilgileri" — Numeric klavye, MaxLength doğrulamaları, ortalanmış ActivityIndicator)
+ yerleştirilip emülatörde canlı test edildi. API tarafında CustomerManager.GetMyCustomerProfileAsync
+ metodu, müşteri kaydı olmayan kullanıcıda BusinessException fırlatmak yerine ErrorDataResult
+ dönecek şekilde düzeltildi.
+
+---> Branch: master (refactor/general-cleanup tamamlandı) <---
 
  23.12.2026 (API Async İsimlendirme & MAUI Login Hata Metni Temizliği):
  Mimari inceleme öncesi kalan MVP özellikleri (Customer kaydı, ContactMessage, Refresh Token)
@@ -23,7 +39,7 @@ Not / Backlog:
  (2) MAUI LoginViewModel içindeki hatalı "Kayıt Hatası" uyarı metni "Giriş Hatası" olarak
  düzeltildi. Yeşil build doğrulanıp dal master'a birleştirildi.
 
----> Branch: feat/maui-account-security (tamamlandı) <---
+---> Branch: master (feat/maui-account-security tamamlandı) <---
 
  22.12.2026 (MAUI Hesabımı Sil Akışı & Dal Birleştirme):
  ProfileViewModel içine IUserService bağımlılığı ve DeleteMyAccountCommand eklendi.
