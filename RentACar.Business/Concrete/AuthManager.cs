@@ -33,7 +33,7 @@ namespace RentACar.Business.Concrete
             _authBusinessRules = authBusinessRules;
         }
 
-        public async Task<IResult> ChangePassword(int userId, UserChangePasswordDto userChangePasswordDto)
+        public async Task<IResult> ChangePasswordAsync(int userId, UserChangePasswordDto userChangePasswordDto)
         {
             var user = await _userAuthService.GetByIdForAuthAsync(userId);
             if (!user.Success || user.Data == null)
@@ -55,7 +55,7 @@ namespace RentACar.Business.Concrete
             return new SuccessResult(result.Message ?? "Şifre başarıyla değiştirildi.");
         }
 
-        public async Task<IResult> Logout(string refreshToken)
+        public async Task<IResult> LogoutAsync(string refreshToken)
         {
             // TODO: [V2 - Mobil API Entegrasyonu] Gelen refreshToken veritabanından bulunup silinecek (Invalidate işlemi).
             throw new NotImplementedException("Refresh token mimarisi V2'de eklenecek.");
@@ -64,14 +64,14 @@ namespace RentACar.Business.Concrete
         // TODO: [V2 - Mobil API Entegrasyonu] 
         // 1. Kullanıcı login/register olduğunda AccessToken'ın yanında uzun ömürlü bir RefreshToken üretilecek.
         // 2. Üretilen RefreshToken, UserTokens tablosuna (veritabanına) bitiş tarihiyle kaydedilecek.
-        public async Task<IDataResult<AccessToken>> CreateAccessToken(User user)
+        public async Task<IDataResult<AccessToken>> CreateAccessTokenAsync(User user)
         {
             var claimsResult = await _userAuthService.GetClaimsAsync(user);
             var accessToken = _tokenHelper.CreateToken(user, claimsResult.Data);
             return new SuccessDataResult<AccessToken>(accessToken, "Erişim bileti (Token) başarıyla oluşturuldu.");
         }
 
-        public async Task<IDataResult<AccessToken>> Login(UserForLoginDto userForLoginDto)
+        public async Task<IDataResult<AccessToken>> LoginAsync(UserForLoginDto userForLoginDto)
         {
             userForLoginDto.Email = userForLoginDto.Email.Trim().ToLower();
             var userToCheck = await _userAuthService.GetByMailAsync(userForLoginDto.Email);
@@ -93,13 +93,13 @@ namespace RentACar.Business.Concrete
                 throw new BusinessException("E-posta veya şifre hatalı!");
             }
 
-            var accessTokenResult = await CreateAccessToken(userToCheck.Data);
+            var accessTokenResult = await CreateAccessTokenAsync(userToCheck.Data);
 
             return new SuccessDataResult<AccessToken>(accessTokenResult.Data, "Sisteme başarıyla giriş yapıldı.");
         }
 
         [TransactionScopeAspect]
-        public async Task<IDataResult<AccessToken>> Register(UserForRegisterDto userForRegisterDto)
+        public async Task<IDataResult<AccessToken>> RegisterAsync(UserForRegisterDto userForRegisterDto)
         {
             userForRegisterDto.Email = userForRegisterDto.Email.Trim().ToLower();
             IResult? result = BusinessRules.Run(
@@ -129,7 +129,7 @@ namespace RentACar.Business.Concrete
             };
             await _adminUserOperationClaimService.AddAsync(userOperationClaimCreateDto);
 
-            var accessTokenResult = await CreateAccessToken(user);
+            var accessTokenResult = await CreateAccessTokenAsync(user);
 
             return new SuccessDataResult<AccessToken>(accessTokenResult.Data, "Kayıt işlemi başarıyla tamamlandı.");
         }

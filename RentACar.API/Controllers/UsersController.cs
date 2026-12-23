@@ -22,7 +22,7 @@ namespace RentACar.API.Controllers
         public async Task<IActionResult> GetMyProfileAsync()
         {
             int userId = User.GetUserId();
-            var result = await _userService.GetMyProfile(userId);
+            var result = await _userService.GetMyProfileAsync(userId);
             return Ok(result);
         }
 

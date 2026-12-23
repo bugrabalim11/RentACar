@@ -5,7 +5,7 @@ namespace RentACar.Business.Abstract
 {
     public interface IUserService
     {
-        Task<IDataResult<UserResultDto>> GetMyProfile(int id);
+        Task<IDataResult<UserResultDto>> GetMyProfileAsync(int id);
         Task<IResult> UpdateMyProfileAsync(int userId, UserProfileUpdateDto userProfileUpdateDto);
         Task<IResult> DeleteMyAccountAsync(int id);
         Task<IResult> CheckIfUserExistsAsync(int userId);
