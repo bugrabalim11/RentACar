@@ -45,7 +45,7 @@ namespace RentACar.Business.Concrete
             return new SuccessResult("Kullanıcı başarıyla silindi.");
         }
 
-        public async Task<IDataResult<UserResultDto>> GetMyProfile(int id)
+        public async Task<IDataResult<UserResultDto>> GetMyProfileAsync(int id)
         {
             var user = await _userRepository.GetAsync(x => x.Id == id);
             if (user == null)

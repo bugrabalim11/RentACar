@@ -22,14 +22,14 @@ namespace RentACar.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(UserForLoginDto userForLoginDto)
         {
-            var loginResult = await _authService.Login(userForLoginDto);
+            var loginResult = await _authService.LoginAsync(userForLoginDto);
             return Ok(loginResult.Data);
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(UserForRegisterDto userForRegisterDto)
         {
-            var registerResult = await _authService.Register(userForRegisterDto);
+            var registerResult = await _authService.RegisterAsync(userForRegisterDto);
             return Ok(registerResult.Data);
         }
 
@@ -38,7 +38,7 @@ namespace RentACar.API.Controllers
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordDto userForChangePasswordDto)
         {
             int userId = User.GetUserId();
-            var result = await _authService.ChangePassword(userId, userForChangePasswordDto);
+            var result = await _authService.ChangePasswordAsync(userId, userForChangePasswordDto);
             return Ok(result);
         }
     }

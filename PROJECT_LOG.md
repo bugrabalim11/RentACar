@@ -1,12 +1,27 @@
-Sıradaki Adım: RentACar genel mimari incelemesi (röntgen) yapılacak; ardından Login ekranına "Şifremi Unuttum" akışı ve 
-kayıt sonrası MAUI tarafında otomatik customer profili oluşturma süreçlerine geçilecek.
+Sıradaki Adım: master üzerinden feat/maui-customer-onboarding dalı açılacak; kullanıcı kayıt olduktan sonra MAUI tarafında 
+Customer profili oluşturma akışı (DTO, servis, ViewModel/View) geliştirilecek. Ardından sırasıyla:
+1) Müşteri iletişim/şikayet-tavsiye (ContactMessage) akışı,
+2) Refresh Token altyapısı tamamlanacak;
+sonrasında genel mimari röntgen çekilip son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
+
 Not / Backlog:
+- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması (sıradaki).
+- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi.
+- Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
-- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması.
-- API tarafındaki IAuthService metotlarına Async son ekinin eklenmesi (naming refactoring).
-- Ufak arayüz cilaları (ProfileView kart boşlukları, ekran tutarlılığı kontrolleri ve 
-- LoginViewModel'deki "Kayıt Hatası" metninin "Giriş Hatası" olarak düzeltilmesi).
+- Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
+- Genel mimari inceleme (röntgen) ve son dokunuşlar.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
+
+---> refactor/general-cleanup (tamamlandı) <---
+
+ 23.12.2026 (API Async İsimlendirme & MAUI Login Hata Metni Temizliği):
+ Mimari inceleme öncesi kalan MVP özellikleri (Customer kaydı, ContactMessage, Refresh Token)
+ sıraya alındı. refactor/general-cleanup dalında iki ayrı atomic commit ile:
+ (1) API tarafında IAuthService ve ilgili Manager/Controller metotlarına TAP standardına uygun
+ Async son ekleri eklendi,
+ (2) MAUI LoginViewModel içindeki hatalı "Kayıt Hatası" uyarı metni "Giriş Hatası" olarak
+ düzeltildi. Yeşil build doğrulanıp dal master'a birleştirildi.
 
 ---> Branch: feat/maui-account-security (tamamlandı) <---
 

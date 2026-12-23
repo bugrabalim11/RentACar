@@ -8,10 +8,10 @@ namespace RentACar.Business.Abstract
 {
     public interface IAuthService
     {
-        Task<IDataResult<AccessToken>> Register(UserForRegisterDto userForRegisterDto);
-        Task<IDataResult<AccessToken>> Login(UserForLoginDto userForLoginDto);
-        Task<IDataResult<AccessToken>> CreateAccessToken(User user);
-        Task<IResult> ChangePassword(int userId, UserChangePasswordDto userChangePasswordDto);
-        Task<IResult> Logout(string refreshToken);
+        Task<IDataResult<AccessToken>> RegisterAsync(UserForRegisterDto userForRegisterDto);
+        Task<IDataResult<AccessToken>> LoginAsync(UserForLoginDto userForLoginDto);
+        Task<IDataResult<AccessToken>> CreateAccessTokenAsync(User user);
+        Task<IResult> ChangePasswordAsync(int userId, UserChangePasswordDto userChangePasswordDto);
+        Task<IResult> LogoutAsync(string refreshToken);
     }
 }
