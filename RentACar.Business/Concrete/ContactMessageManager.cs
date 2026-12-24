@@ -23,17 +23,17 @@ namespace RentACar.Business.Concrete
             _contactMessageBusinessRules = contactMessageBusinessRules;
         }
 
-        public async Task<IDataResult<int>> AddAsync(ContactMessageCreateDto contactMessageAddDto)
+        public async Task<IDataResult<int>> AddAsync(ContactMessageCreateDto contactMessageCreateDto)
         {
-            contactMessageAddDto.Email = contactMessageAddDto.Email.Trim().ToLower();
+            contactMessageCreateDto.Email = contactMessageCreateDto.Email.Trim().ToLower();
             IResult? result = BusinessRules.Run(
-                await _contactMessageBusinessRules.CheckIfUserCanSendMessageAsync(contactMessageAddDto.Email)
+                await _contactMessageBusinessRules.CheckIfUserCanSendMessageAsync(contactMessageCreateDto.Email)
             );
             if (result != null)
             {
                 throw new BusinessException(result.Message ?? "Sistemimizi korumak adına peş peşe mesaj gönderemezsiniz. Lütfen 5 dakika sonra tekrar deneyiniz!");
             }
-            var contactMessage = _mapper.Map<ContactMessage>(contactMessageAddDto);
+            var contactMessage = _mapper.Map<ContactMessage>(contactMessageCreateDto);
             contactMessage.IsRead = false;
             await _contactMessageRepository.AddAsync(contactMessage);
             return new SuccessDataResult<int>(contactMessage.Id, "Mesajınız başarıyla gönderildi.");
