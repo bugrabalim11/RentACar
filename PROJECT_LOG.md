@@ -1,19 +1,41 @@
-Sıradaki Adım: master üzerinden feat/maui-customer-onboarding dalı açılacak; kullanıcı kayıt olduktan sonra MAUI tarafında 
-Customer profili oluşturma akışı (DTO, servis, ViewModel/View) geliştirilecek. Ardından sırasıyla:
-1) Müşteri iletişim/şikayet-tavsiye (ContactMessage) akışı,
-2) Refresh Token altyapısı tamamlanacak;
-sonrasında genel mimari röntgen çekilip son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
+Sıradaki Adım: master üzerinden feat/contact-message dalı açılacak; müşterilerin şikayet/tavsiye gönderebilmesi için 
+ContactMessage (İletişim Mesajı) akışı geliştirilecek. Ardından:
+1) Refresh Token altyapısı (API + MAUI),
+2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
+sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla 
+Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması (sıradaki).
-- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi.
+- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi (sıradaki).
 - Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Genel mimari inceleme (röntgen) ve son dokunuşlar.
+- Genel mimari inceleme (röntgen: CustomerRepository Include(Rentals) -> Projection optimizasyonu, NuGet güvenlik uyarıları vb.) ve son dokunuşlar.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> refactor/general-cleanup (tamamlandı) <---
+---> feat/maui-customer-onboarding (tamamlandı) <---
+
+ 24.12.2026 (TotalRentals Gösterimi, Kiralama Yönlendirmesi & Dal Birleştirme):
+ PersonalInfoViewModel ve PersonalInfoView üzerine sadece mevcut müşterilerde (HasCustomerProfile)
+ görünen read-only TotalRentals (Toplam Kiralama) bilgisi eklendi. CarDetailViewModel içine
+ ICustomerService enjekte edilerek GoToRentalAsync akışında müşteri profili kontrolü kuruldu;
+ profili eksik kullanıcıya ShowConfirmationAsync ile onay sorulup PersonalInfoView'a yönlendirme
+ sağlandı (catch bloğunda erken çıkış ile hata durumunda yönlendirme engellendi). Emülatörde
+ canlı test edilip feat/maui-customer-onboarding dalı master'a birleştirildi.
+
+ 23.12.2026 (MAUI Customer Altyapısı & PersonalInfoView Sürücü Bilgileri Kartı):
+ master üzerinden feat/maui-customer-onboarding dalı açıldı. CustomerDetailDto, CustomerCreateDto
+ ve CustomerUpdateMyProfileDto modelleri ile ICustomerService / CustomerService (GetMyCustomerProfileAsync,
+ AddAsync, UpdateMyProfileAsync) JWT tabanlı AddApiClient kaydıyla oluşturuldu.
+ PersonalInfoViewModel içine ICustomerService enjekte edilerek sayfa açılışında çift yükleme,
+ HasCustomerProfile bayrağına bağlı dinamik buton metni (CustomerButtonText) ve POST/PUT ayrımı
+ yapan SaveCustomerProfileAsync akışı eklendi. PersonalInfoView.xaml üzerine ikinci Border kartı
+ ("Sürücü Bilgileri" — Numeric klavye, MaxLength doğrulamaları, ortalanmış ActivityIndicator)
+ yerleştirilip emülatörde canlı test edildi. API tarafında CustomerManager.GetMyCustomerProfileAsync
+ metodu, müşteri kaydı olmayan kullanıcıda BusinessException fırlatmak yerine ErrorDataResult
+ dönecek şekilde düzeltildi.
+
+---> Branch: master (refactor/general-cleanup tamamlandı) <---
 
  23.12.2026 (API Async İsimlendirme & MAUI Login Hata Metni Temizliği):
  Mimari inceleme öncesi kalan MVP özellikleri (Customer kaydı, ContactMessage, Refresh Token)
@@ -23,7 +45,7 @@ Not / Backlog:
  (2) MAUI LoginViewModel içindeki hatalı "Kayıt Hatası" uyarı metni "Giriş Hatası" olarak
  düzeltildi. Yeşil build doğrulanıp dal master'a birleştirildi.
 
----> Branch: feat/maui-account-security (tamamlandı) <---
+---> Branch: master (feat/maui-account-security tamamlandı) <---
 
  22.12.2026 (MAUI Hesabımı Sil Akışı & Dal Birleştirme):
  ProfileViewModel içine IUserService bağımlılığı ve DeleteMyAccountCommand eklendi.

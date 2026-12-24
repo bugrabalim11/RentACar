@@ -48,7 +48,7 @@ namespace RentACar.Business.Concrete
             var customer = await _customerRepository.GetCustomerByUserIdWithDetailsAsync(userId);
             if (customer == null)
             {
-                throw new BusinessException("Müşteri profiliniz bulunamadı. Lütfen önce müşteri profilinizi oluşturun.");
+                return new ErrorDataResult<CustomerDetailDto>("Müşteri profili bulunamadı.");
             }
 
             var customerDto = _mapper.Map<CustomerDetailDto>(customer);

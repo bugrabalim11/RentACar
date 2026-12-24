@@ -30,6 +30,7 @@ namespace RentACar.MAUI
             builder.Services.AddApiClient<ICarService, CarService>();
             builder.Services.AddApiClient<IRentalService, RentalService>();
             builder.Services.AddApiClient<IUserService, UserService>();
+            builder.Services.AddApiClient<ICustomerService, CustomerService>();
 
             builder.Services.AddTransient<AuthHeaderHandler>();
             builder.Services.AddTransient<LoginViewModel>();
