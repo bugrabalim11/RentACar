@@ -1,19 +1,52 @@
-Sıradaki Adım: master üzerinden feat/contact-message dalı açılacak; müşterilerin şikayet/tavsiye gönderebilmesi için 
-ContactMessage (İletişim Mesajı) akışı geliştirilecek. Ardından:
+Sıradaki Adım: main üzerinden refactor/maui-profile-navigation dalı açılacak; ProfileViewModel içindeki
+6 yönlendirme komutu tek bir güvenli yardımcı metotta (NavigateSafelyAsync: IsBusy + try/catch/finally)
+toplanacak. Ardından:
 1) Refresh Token altyapısı (API + MAUI),
 2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
-sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla 
+sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla
 Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi (sıradaki).
+- ProfileViewModel içindeki 6 yönlendirme komutunun (Login, Register, MyRentals, PersonalInfo, ChangePassword, 
+  Contact) tek bir NavigateSafelyAsync metodunda DRY ve çift tıklama korumalı şekilde birleştirilmesi 
+  (sıradaki: refactor/maui-profile-navigation).
 - Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Genel mimari inceleme (röntgen: CustomerRepository Include(Rentals) -> Projection optimizasyonu, NuGet güvenlik uyarıları vb.) ve son dokunuşlar.
+- Genel mimari inceleme (röntgen): CustomerRepository Include(Rentals) -> Projection optimizasyonu, NuGet güvenlik uyarıları, 
+  ChangePasswordViewModel setter'larında OnPropertyChanged() kontrolü, PersonalInfoView.xaml TotalRentals etiketinde 
+  IsVisible="{Binding HasCustomerProfile}" kontrolü ve ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
+- İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> feat/maui-customer-onboarding (tamamlandı) <---
+---> feat/maui-contact-and-about (tamamlandı) <---
+
+ 24.12.2026 (ContactView, ContactViewModel & ProfileView DRY Yönlendirmesi):
+ ContactViewModel (IContactInfoService, IContactMessageService, IDialogService) BaseViewModel'den
+ türetilerek oluşturuldu; dinamik liste için ObservableCollection<ContactInfoResultDto>, göz kırpma
+ önleyici 3 durumlu görünürlük (HasContactInfos / ShowEmptyContactMessage) ve OnPropertyChanged()
+ bildirimli form alanları eklendi. LoadContactInfosAsync ikincil bilgi olduğu için hata/boş durumda
+ popup yerine sessizce Debug.WriteLine ve yedek etiketle yönetildi; SendMessageAsync içine IsBusy kilidi,
+ MailAddress.TryCreate + Host.Contains('.') doğrulaması ve başarılı gönderimde 4 alanın sıfırlanması
+ eklendi. ContactView.xaml tarafında ScrollView içinde CollectionView yerine iki katmanlı BindableLayout
+ (x:DataType="models:ContactInfoResultDto"), Keyboard="Email" ve çok satırlı Editor (HeightRequest="150")
+ kuruldu. ProfileView.xaml dış Grid yapısı RowDefinitions="*,Auto,Auto" olarak düzleştirilip "Bize Ulaşın"
+ kartı Row="1" ortak alanına tek kaynak (DRY) olarak taşındı (misafir ve üye görünürlüğü sağlandı; Row="2"
+ Çıkış Yap/Hesabımı Sil butonları IsVisible="{Binding IsLoggedIn}" ve Margin="0,15,0,0" ile ayrıldı;
+ ActivityIndicator için Grid.RowSpan="3" eklendi). ProfileViewModel'e GoToContactCommand bağlandı.
+
+ 24.12.2026 (main Dal Standardı, MAUI Contact Servisleri & API İsimlendirme Refactor):
+ GitHub ve yerel repoda varsayılan ana dal adı master'dan main'e taşındı (feat/maui-contact-message
+ dalı kapsam genişlemesiyle feat/maui-contact-and-about olarak yeniden adlandırıldı). API tarafında
+ ContactMessagesController.CreateAsync, IContactMessageService.AddAsync ve ContactMessageManager.AddAsync
+ parametre adı contactMessageAddDto -> contactMessageCreateDto olarak standartlaştırılıp tamamlanan TODO
+ yorumu temizlendi (SlugifyParameterTransformer kebab-case rotaları ve [AllowAnonymous] misafir erişimi
+ doğrulandı; IDataResult<int> dönüş tipi korundu). MAUI tarafında ContactInfoResultDto,
+ ContactMessageCreateDto ve AddApiClient ile kayıtlı IContactInfoService / ContactInfoService
+ (GET api/contact-infos) ile IContactMessageService / ContactMessageService (POST api/contact-messages)
+ oluşturuldu; ReadFromJsonAsync başındaki eksik await (CS0029) giderildi.
+
+---> Branch (feat/maui-customer-onboarding tamamlandı) <---
 
  24.12.2026 (TotalRentals Gösterimi, Kiralama Yönlendirmesi & Dal Birleştirme):
  PersonalInfoViewModel ve PersonalInfoView üzerine sadece mevcut müşterilerde (HasCustomerProfile)
