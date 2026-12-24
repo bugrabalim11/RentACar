@@ -1,0 +1,83 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:RentACar.MAUI.Models"
+             xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
+             x:DataType="vm:ContactViewModel"
+             x:Class="RentACar.MAUI.Views.ContactView"
+             Title="Bize Ulaşın"
+             BackgroundColor="#F5F5F5">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="İletişim Bilgilerimiz" FontAttributes="Bold" FontSize="16" TextColor="#2b3c5a" Margin="0,0,0,4"/>
+
+                        <VerticalStackLayout Spacing="10"
+                                             IsVisible="{Binding HasContactInfos}"
+                                             BindableLayout.ItemsSource="{Binding ContactInfos}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:ContactInfoResultDto">
+                                    <Border BackgroundColor="#F9F9F9"
+                                            Stroke="#EAEAEA"
+                                            StrokeShape="RoundRectangle 8"
+                                            Padding="10">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Label Text="{Binding Address, StringFormat='Adres: {0}'}" />
+                                            <Label Text="{Binding Phone, StringFormat='Tel: {0}'}" />
+                                            <Label Text="{Binding Email, StringFormat='E-posta: {0}'}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label Text="İletişim bilgileri şu an görüntülenemiyor."
+                               IsVisible="{Binding ShowEmptyContactMessage}"
+                               FontSize="13"
+                               TextColor="Gray"
+                               Margin="0,0,0,4"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Öneriniz/Şikayetiniz" FontAttributes="Bold" FontSize="16" TextColor="#2b3c5a" Margin="0,0,0,4"/>
+                        <Label Text="Adınız Soyadınız"/>
+                        <Entry Placeholder="Örn: Kemal Demir"
+                               Text="{Binding Name}"/>
+                        <Label Text="E-posta Adresiniz"/>
+                        <Entry Placeholder="Örn: kemal@gmail.com"
+                               Keyboard="Email"
+                               Text="{Binding Email}"/>
+                        <Label Text="Konu"/>
+                        <Entry Placeholder="Örn: Araçlar harika :D"
+                               Text="{Binding Subject}"/>
+                        <Label Text="Mesajınız"/>
+                        <Editor HeightRequest="150"
+                                Placeholder="Mesajınızı buraya yazın..."
+                                Text="{Binding Message}"/>
+                        <Button Text="Mesaj Gönder"
+                                Command="{Binding SendMessageCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                BackgroundColor="#2b3c5a"
+                                TextColor="White"
+                                CornerRadius="8"
+                                Margin="0,8,0,0"/>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Color="#2b3c5a"/>
+    </Grid>
+</ContentPage>

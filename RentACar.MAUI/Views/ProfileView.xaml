@@ -6,9 +6,13 @@
              x:Class="RentACar.MAUI.Views.ProfileView"
              Title="Profilim"
              BackgroundColor="#F5F5F5">
-    <Grid Padding="20">
+    <Grid Padding="20" RowDefinitions="*,Auto,Auto">
 
-        <VerticalStackLayout IsVisible="{Binding IsGuest}" Spacing="15" VerticalOptions="Center">
+        <VerticalStackLayout Grid.Row="0"
+                             IsVisible="{Binding IsGuest}" 
+                             Spacing="15" 
+                             VerticalOptions="Center">
+            <!-- Giriş Yap, Kayıt Ol -->
             <Label Text="Hesabınıza giriş yapın veya yeni bir hesap oluşturun."
                    HorizontalTextAlignment="Center"
                    FontSize="16" />
@@ -28,81 +32,105 @@
                     CornerRadius="8"/>
         </VerticalStackLayout>
 
-        <Grid IsVisible="{Binding IsLoggedIn}" RowDefinitions="*,Auto" RowSpacing="15">
-            <VerticalStackLayout Grid.Row="0" Spacing="12">
-                <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoToPersonalInfoCommand}"/>
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*, Auto" >
-                        <Label Grid.Column="0"
+        <VerticalStackLayout Grid.Row="0" 
+                             Spacing="12" 
+                             IsVisible="{Binding IsLoggedIn}" 
+                             VerticalOptions="Start">
+            <!-- Kullanıcı Bilgilerim, Kiralamalarım, Şifremi Değiştir -->
+            <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoToPersonalInfoCommand}"/>
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*, Auto" >
+                    <Label Grid.Column="0"
                                Text="Kullanıcı Bilgilerim"
                                FontSize="16"
                                FontAttributes="Bold"
                                VerticalOptions="Center"/>
-                        <Label Grid.Column="1"
+                    <Label Grid.Column="1"
                                Text=">"
                                FontSize="20"
                                TextColor="Gray"
                                VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
-                <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoToMyRentalsCommand}"/>
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*, Auto" >
-                        <Label Grid.Column="0"
-                               Text="Kiralamalarım"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               VerticalOptions="Center"/>
-                        <Label Grid.Column="1"
-                               Text=">"
-                               FontSize="20"
-                               TextColor="Gray"
-                               VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
-                <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoToChangePasswordCommand}"/>
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*, Auto" >
-                        <Label Grid.Column="0"
-                               Text="Şifremi Değiştir"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               VerticalOptions="Center"/>
-                        <Label Grid.Column="1"
-                               Text=">"
-                               FontSize="20"
-                               TextColor="Gray"
-                               VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
-            </VerticalStackLayout>
-            <VerticalStackLayout Grid.Row="1" Spacing="10">
-                <Button Text="Çıkış Yap"
-                        Command="{Binding GoToLogoutCommand}"
-                        IsEnabled="{Binding IsNotBusy}"
-                        BackgroundColor="#c0392b"
-                        TextColor="White"
-                        CornerRadius="8" />
-                <Button Text="Hesabımı Sil"
-                        Command="{Binding DeleteMyAccountCommand}"
-                        IsEnabled="{Binding IsNotBusy}"
-                        BackgroundColor="Transparent"
-                        TextColor="#c0392b"
-                        BorderColor="#c0392b"
-                        BorderWidth="1"
-                        CornerRadius="8" />
-            </VerticalStackLayout>
-        </Grid>
+                </Grid>
+            </Border>
+            <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoToMyRentalsCommand}"/>
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*, Auto" >
+                    <Label Grid.Column="0"
+                           Text="Kiralamalarım"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"/>
+                    <Label Grid.Column="1"
+                           Text=">"
+                           FontSize="20"
+                           TextColor="Gray"
+                           VerticalOptions="Center"/>
+                </Grid>
+            </Border>
+            <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoToChangePasswordCommand}"/>
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*, Auto" >
+                    <Label Grid.Column="0"
+                           Text="Şifremi Değiştir"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"/>
+                    <Label Grid.Column="1"
+                           Text=">"
+                           FontSize="20"
+                           TextColor="Gray"
+                           VerticalOptions="Center"/>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <Border BackgroundColor="White" Padding="18" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Grid.Row="1">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding GoToContactCommand}"/>
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="*, Auto" >
+                <Label Grid.Column="0"
+               Text="Bize Ulaşın"
+               FontSize="16"
+               FontAttributes="Bold"
+               VerticalOptions="Center"/>
+                <Label Grid.Column="1"
+               Text=">"
+               FontSize="20"
+               TextColor="Gray"
+               VerticalOptions="Center"/>
+            </Grid>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="10" Margin="0,15,0,0" IsVisible="{Binding IsLoggedIn}">
+            <!-- Çıkış Yap, Hesabımı Sil -->
+            <Button Text="Çıkış Yap"
+                    Command="{Binding GoToLogoutCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#c0392b"
+                    TextColor="White"
+                    CornerRadius="8" />
+            <Button Text="Hesabımı Sil"
+                    Command="{Binding DeleteMyAccountCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="Transparent"
+                    TextColor="#c0392b"
+                    BorderColor="#c0392b"
+                    BorderWidth="1"
+                    CornerRadius="8" />
+        </VerticalStackLayout>
+
         <ActivityIndicator IsRunning="{Binding IsBusy}"
-                   IsVisible="{Binding IsBusy}"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center"
-                   Color="#2b3c5a"/>
+                           IsVisible="{Binding IsBusy}"
+                           Grid.RowSpan="3"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Color="#2b3c5a"/>
     </Grid>
 </ContentPage>

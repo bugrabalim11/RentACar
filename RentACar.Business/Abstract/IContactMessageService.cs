@@ -5,6 +5,6 @@ namespace RentACar.Business.Abstract
 {
     public interface IContactMessageService
     {
-        Task<IDataResult<int>> AddAsync(ContactMessageCreateDto contactMessageAddDto);
+        Task<IDataResult<int>> AddAsync(ContactMessageCreateDto contactMessageCreateDto);
     }
 }

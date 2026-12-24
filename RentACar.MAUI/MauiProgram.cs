@@ -31,6 +31,8 @@ namespace RentACar.MAUI
             builder.Services.AddApiClient<IRentalService, RentalService>();
             builder.Services.AddApiClient<IUserService, UserService>();
             builder.Services.AddApiClient<ICustomerService, CustomerService>();
+            builder.Services.AddApiClient<IContactInfoService, ContactInfoService>();
+            builder.Services.AddApiClient<IContactMessageService, ContactMessageService>();
 
             builder.Services.AddTransient<AuthHeaderHandler>();
             builder.Services.AddTransient<LoginViewModel>();
@@ -53,6 +55,8 @@ namespace RentACar.MAUI
             builder.Services.AddTransient<PersonalInfoView>();
             builder.Services.AddTransient<ChangePasswordViewModel>();
             builder.Services.AddTransient<ChangePasswordView>();
+            builder.Services.AddTransient<ContactViewModel>();
+            builder.Services.AddTransient<ContactView>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ITokenService, TokenService>();

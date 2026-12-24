@@ -3,7 +3,7 @@
              xmlns:vm="clr-namespace:RentACar.MAUI.ViewModels"
              x:DataType="vm:PersonalInfoViewModel"
              x:Class="RentACar.MAUI.Views.PersonalInfoView"
-             Title="Kullanıcı Bilgilerim"
+             Title="Bize Ulaşın"
              BackgroundColor="#F5F5F5">
     <Grid>
         <ScrollView>

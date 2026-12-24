@@ -18,9 +18,9 @@ namespace RentACar.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAsync(ContactMessageCreateDto contactMessageAddDto)
+        public async Task<IActionResult> CreateAsync(ContactMessageCreateDto contactMessageCreateDto)
         {
-            var result = await _contactMessageService.AddAsync(contactMessageAddDto);
+            var result = await _contactMessageService.AddAsync(contactMessageCreateDto);
             return Ok(result);
         }
     }
