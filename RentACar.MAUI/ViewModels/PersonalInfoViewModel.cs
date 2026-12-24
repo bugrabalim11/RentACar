@@ -30,6 +30,7 @@ namespace RentACar.MAUI.ViewModels
         public string Email { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
         public string NationalIdentity { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
         public string DrivingLicenseYear { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
+        public int TotalRentals { get; set { field = value; OnPropertyChanged(); } }
 
         public async Task LoadProfileAsync()
         {
@@ -53,10 +54,12 @@ namespace RentACar.MAUI.ViewModels
                     HasCustomerProfile = true;
                     NationalIdentity = customerResponse.Data.NationalIdentity;
                     DrivingLicenseYear = customerResponse.Data.DrivingLicenseYear.ToString();
+                    TotalRentals = customerResponse.Data.TotalRentals;
                 }
                 else
                 {
                     HasCustomerProfile = false;
+                    TotalRentals = 0;
                 }
             }
             catch (Exception ex)

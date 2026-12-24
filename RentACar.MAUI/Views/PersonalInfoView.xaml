@@ -49,6 +49,7 @@
                                Text="{Binding DrivingLicenseYear}"
                                Keyboard="Numeric"
                                MaxLength="4"/>
+                        <Label Text="{Binding TotalRentals, StringFormat='Toplam Kiralama: {0}'}"/>
                         <Button Text="{Binding CustomerButtonText}"
                                 Command="{Binding SaveCustomerProfileCommand}"
                                 IsEnabled="{Binding IsNotBusy}"
