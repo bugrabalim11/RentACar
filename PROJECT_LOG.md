@@ -1,21 +1,27 @@
-Sıradaki Adım: feat/maui-customer-onboarding dalında (opsiyonel) TotalRentals bilgisinin Sürücü Bilgileri kartında 
-read-only gösterilmesi ve araç kiralama ekranında müşteri profili olmayan kullanıcının PersonalInfoView'a yönlendirilmesi 
-tamamlanıp dal master'a birleştirilecek. Ardından sırasıyla:
-1) Müşteri iletişim/şikayet-tavsiye (ContactMessage) akışı,
-2) Refresh Token altyapısı tamamlanacak;
-sonrasında genel mimari röntgen çekilip son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
+Sıradaki Adım: master üzerinden feat/contact-message dalı açılacak; müşterilerin şikayet/tavsiye gönderebilmesi için 
+ContactMessage (İletişim Mesajı) akışı geliştirilecek. Ardından:
+1) Refresh Token altyapısı (API + MAUI),
+2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
+sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla 
+Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Kullanıcı kayıt olduktan sonra MAUI'da customer kaydının yapılması 
-  (devam ediyor; profil ekranı tamamlandı, kiralama yönlendirmesi kaldı).
-- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi.
+- Müşterilerin şikayet/tavsiye gönderebilmesi için ContactMessage (İletişim Mesajı) akışının eklenmesi (sıradaki).
 - Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Genel mimari inceleme (röntgen) ve son dokunuşlar.
+- Genel mimari inceleme (röntgen: CustomerRepository Include(Rentals) -> Projection optimizasyonu, NuGet güvenlik uyarıları vb.) ve son dokunuşlar.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> feat/maui-customer-onboarding (devam ediyor) <---
+---> feat/maui-customer-onboarding (tamamlandı) <---
+
+ 24.12.2026 (TotalRentals Gösterimi, Kiralama Yönlendirmesi & Dal Birleştirme):
+ PersonalInfoViewModel ve PersonalInfoView üzerine sadece mevcut müşterilerde (HasCustomerProfile)
+ görünen read-only TotalRentals (Toplam Kiralama) bilgisi eklendi. CarDetailViewModel içine
+ ICustomerService enjekte edilerek GoToRentalAsync akışında müşteri profili kontrolü kuruldu;
+ profili eksik kullanıcıya ShowConfirmationAsync ile onay sorulup PersonalInfoView'a yönlendirme
+ sağlandı (catch bloğunda erken çıkış ile hata durumunda yönlendirme engellendi). Emülatörde
+ canlı test edilip feat/maui-customer-onboarding dalı master'a birleştirildi.
 
  23.12.2026 (MAUI Customer Altyapısı & PersonalInfoView Sürücü Bilgileri Kartı):
  master üzerinden feat/maui-customer-onboarding dalı açıldı. CustomerDetailDto, CustomerCreateDto
