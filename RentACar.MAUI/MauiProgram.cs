@@ -55,6 +55,7 @@ namespace RentACar.MAUI
             builder.Services.AddTransient<PersonalInfoView>();
             builder.Services.AddTransient<ChangePasswordViewModel>();
             builder.Services.AddTransient<ChangePasswordView>();
+            builder.Services.AddTransient<ContactViewModel>();
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ITokenService, TokenService>();
