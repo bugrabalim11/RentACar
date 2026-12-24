@@ -21,6 +21,7 @@ namespace RentACar.MAUI.ViewModels
             GoToMyRentalsCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(MyRentalView)));
             GoToPersonalInfoCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(PersonalInfoView)));
             GoToChangePasswordCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ChangePasswordView)));
+            GoToContactCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ContactView)));
             GoToLogoutCommand = new Command(async () => await LogoutAsync());
             DeleteMyAccountCommand = new Command(async () => await DeleteMyAccountAsync());
         }
@@ -32,6 +33,7 @@ namespace RentACar.MAUI.ViewModels
         public ICommand GoToChangePasswordCommand { get; }
         public ICommand GoToLogoutCommand { get; }
         public ICommand DeleteMyAccountCommand { get; }
+        public ICommand GoToContactCommand { get; }
 
         public bool IsLoggedIn { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsGuest)); } }
         public bool IsGuest => !IsLoggedIn;

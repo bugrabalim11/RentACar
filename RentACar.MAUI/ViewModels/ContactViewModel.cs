@@ -25,6 +25,7 @@ namespace RentACar.MAUI.ViewModels
 
         public ObservableCollection<ContactInfoResultDto> ContactInfos { get; } = new();
         public bool HasContactInfos { get; set { field = value; OnPropertyChanged(); } }
+        public bool ShowEmptyContactMessage { get; set { field = value; OnPropertyChanged(); } }
         public string Name { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
         public string Subject { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
         public string Email { get; set { field = value; OnPropertyChanged(); } } = string.Empty;
@@ -38,9 +39,11 @@ namespace RentACar.MAUI.ViewModels
                 IsBusy = true;
                 ContactInfos.Clear();
                 HasContactInfos = false;
+                ShowEmptyContactMessage = false;
                 var result = await _contactInfoService.GetAllContactInfosAsync();
                 if (!result.Success || result.Data == null)
                 {
+                    ShowEmptyContactMessage = true;
                     return;
                 }
                 foreach (var contactInfo in result.Data)
@@ -48,9 +51,11 @@ namespace RentACar.MAUI.ViewModels
                     ContactInfos.Add(contactInfo);
                 }
                 HasContactInfos = ContactInfos.Count > 0;
+                ShowEmptyContactMessage = !HasContactInfos;
             }
             catch (Exception ex)
             {
+                ShowEmptyContactMessage = true;
                 System.Diagnostics.Debug.WriteLine(ex.Message);
             }
             finally
