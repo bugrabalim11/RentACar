@@ -14,9 +14,10 @@
         Task NavigateToAsync(string route, IDictionary<string, object>? parameters = null);
 
         /// <summary>
-        /// Gezinme yığınında bir önceki sayfaya geri döner.
+        /// Gezinme yığınında varsayılan olarak bir önceki sayfaya geri döner.
         /// </summary>
+        /// <param name="steps">Geri dönmek istediğimiz sayfa sayısı</param>
         /// <returns></returns>
-        Task GoBackAsync();
+        Task GoBackAsync(int steps = 1);
     }
 }
