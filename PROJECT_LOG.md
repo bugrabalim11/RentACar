@@ -1,22 +1,39 @@
-Sıradaki Adım: main üzerinden refactor/maui-global-navigation dalı açılacak; 
-kalan tüm ViewModel'lerdeki Shell.Current.GoToAsync çağrıları INavigationService üzerine taşınacak.
-Ardından:
+Sıradaki Adım: main üzerinden yeni dal açılacak;
 1) Refresh Token altyapısı (API + MAUI),
 2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
-sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla
-Docker/canlıya çıkış aşamasına geçilecek.
+sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
+son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Refresh Token altyapısının (API + MAUI) geliştirilmesi.
+- Refresh Token altyapısının (API + MAUI) geliştirilmesi (sıradaki).
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
-- Genel mimari inceleme (röntgen): CustomerRepository Include(Rentals) -> Projection optimizasyonu, NuGet güvenlik uyarıları, 
-  ChangePasswordViewModel setter'larında OnPropertyChanged() kontrolü, PersonalInfoView.xaml TotalRentals etiketinde 
-  IsVisible="{Binding HasCustomerProfile}" kontrolü ve ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
+- Genel mimari inceleme (röntgen):
+  * CustomerRepository Include(Rentals) -> Projection optimizasyonu ve NuGet güvenlik uyarıları.
+  * ChangePasswordViewModel, LoginViewModel ve RegisterViewModel property'lerinde OnPropertyChanged() kontrolü ve gereksiz `this.` ön eklerinin temizliği.
+  * PersonalInfoView.xaml TotalRentals etiketinde IsVisible="{Binding HasCustomerProfile}" kontrolü.
+  * ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
+  * CarDetailViewModel.GoToRentalAsync içinde IsBusy kilidinin metodun en üstüne taşınması ve RentalView geçişinde query string yerine IDictionary<string, object> değerlendirilmesi.
+  * DashboardViewModel.GoToCarDetailAsync parametresinin nullable (CarResultDto?) işaretlenmesi ve büyük listeler için toplu ekleme/sayfalama notu.
+  * MyRentalViewModel.MyRentals koleksiyonunun `{ get; }` salt okunur referans yapılması.
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> refactor/maui-profile-navigation (tamamlandı) <---
+---> refactor/maui-global-navigation (tamamlandı) <---
+
+ 25.12.2026 (Tüm ViewModel'lerde INavigationService Geçişi & Çoklu Geri Dönüş):
+ main üzerinden refactor/maui-global-navigation dalı açıldı. Birden fazla sayfa geri dönüş
+ gerektiren "../.." sihirli metinlerini (magic string) kaldırmak için INavigationService.GoBackAsync
+ imzasına isteğe bağlı steps parametresi (int steps = 1) eklendi; NavigationService içinde
+ steps <= 0 için Task.CompletedTask koruması ve string.Join("/", Enumerable.Repeat("..", steps))
+ ile tek merkezden NavigateToAsync çağrısı kuruldu. Kalan 8 ViewModel içindeki toplam 12
+ Shell.Current.GoToAsync çağrısı INavigationService üzerine taşındı (CarDetailViewModel: 3,
+ ChangePasswordViewModel: 1, DashboardViewModel: 1, LoginViewModel: 2, MyRentalViewModel: 1,
+ PersonalInfoViewModel: 1, RegisterViewModel: 2, RentalViewModel: 1). INavigationService üzerindeki
+ gereksiz metot içi XML summary yorumları sadeleştirildi. Emülatörde tüm yönlendirmeler, çift
+ tıklama kilidi ve 2 adımlı geri dönüşler canlı test edildi.
+
+---> Branch (refactor/maui-profile-navigation tamamlandı) <---
 
  25.12.2026 (INavigationService Altyapısı, requiresAuth Temizliği & ProfileViewModel Refactor):
  main üzerinden refactor/maui-profile-navigation dalı açıldı. Sayfa geçişlerini merkezi ve
