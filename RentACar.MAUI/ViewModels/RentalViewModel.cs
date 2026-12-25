@@ -14,12 +14,14 @@ namespace RentACar.MAUI.ViewModels
         private readonly IRentalService _rentalService;
         private readonly IOfficeService _officeService;
         private readonly IDialogService _dialogService;
+        private readonly INavigationService _navigationService;
 
-        public RentalViewModel(IRentalService rentalService, IOfficeService officeService, IDialogService dialogService)
+        public RentalViewModel(IRentalService rentalService, IOfficeService officeService, IDialogService dialogService, INavigationService navigationService)
         {
             _rentalService = rentalService;
             _officeService = officeService;
             _dialogService = dialogService;
+            _navigationService = navigationService;
             RentCarCommand = new Command(async () => await RentCarAsync());
         }
 
@@ -106,7 +108,7 @@ namespace RentACar.MAUI.ViewModels
                     return;
                 }
                 await _dialogService.ShowAlertAsync("Başarılı", rentalResponse.Message ?? "Araç kiralama işlemi başarıyla tamamlandı.");
-                await Shell.Current.GoToAsync("../..");
+                await _navigationService.GoBackAsync(2);
             }
             catch (Exception ex)
             {

@@ -11,14 +11,16 @@ namespace RentACar.MAUI.ViewModels
         private readonly IAuthService _authService;
         private readonly IDialogService _dialogService;
         private readonly ITokenService _tokenService;
+        private readonly INavigationService _navigationService;
 
-        public LoginViewModel(IAuthService authService, IDialogService dialogService, ITokenService tokenService)
+        public LoginViewModel(IAuthService authService, IDialogService dialogService, ITokenService tokenService, INavigationService navigationService)
         {
             _authService = authService;
             _dialogService = dialogService;
             _tokenService = tokenService;
+            _navigationService = navigationService;
             LoginCommand = new Command(async () => await PerformLoginAsync());
-            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(RegisterView)));
+            GoToRegisterCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(RegisterView)));
         }
         public ICommand LoginCommand { get; }
         public ICommand GoToRegisterCommand { get; }
@@ -51,7 +53,7 @@ namespace RentACar.MAUI.ViewModels
                     return;
                 }
                 await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
-                await Shell.Current.GoToAsync("..");
+                await _navigationService.GoBackAsync();
 
             }
             catch (Exception ex)

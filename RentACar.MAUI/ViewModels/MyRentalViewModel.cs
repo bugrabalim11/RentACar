@@ -11,11 +11,13 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly IRentalService _rentalService;
         private readonly IDialogService _dialogService;
+        private readonly INavigationService _navigationService;
 
-        public MyRentalViewModel(IRentalService rentalService, IDialogService dialogService)
+        public MyRentalViewModel(IRentalService rentalService, IDialogService dialogService, INavigationService navigationService)
         {
             _rentalService = rentalService;
             _dialogService = dialogService;
+            _navigationService = navigationService;
             GoToRentalDetailCommand = new Command<RentalResultDto>(async (rental) => await GoToRentalDetailAsync(rental));
         }
         public ICommand GoToRentalDetailCommand { get; }
@@ -55,7 +57,7 @@ namespace RentACar.MAUI.ViewModels
         private async Task GoToRentalDetailAsync(RentalResultDto? rental)
         {
             if (rental == null) return;
-            await Shell.Current.GoToAsync($"{nameof(RentalDetailView)}?RentalId={rental.Id}");
+            await _navigationService.NavigateToAsync($"{nameof(RentalDetailView)}?RentalId={rental.Id}");
         }
     }
 }

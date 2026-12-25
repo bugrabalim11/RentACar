@@ -10,12 +10,14 @@ namespace RentACar.MAUI.ViewModels
         private readonly IUserService _userService;
         private readonly IDialogService _dialogService;
         private readonly ICustomerService _customerService;
+        private readonly INavigationService _navigationService;
 
-        public PersonalInfoViewModel(IUserService userService, IDialogService dialogService, ICustomerService customerService)
+        public PersonalInfoViewModel(IUserService userService, IDialogService dialogService, ICustomerService customerService, INavigationService navigationService)
         {
             _userService = userService;
             _dialogService = dialogService;
             _customerService = customerService;
+            _navigationService = navigationService;
             UpdateProfileCommand = new Command(async () => await UpdateProfileAsync());
             SaveCustomerProfileCommand = new Command(async () => await SaveCustomerProfileAsync());
         }
@@ -96,7 +98,7 @@ namespace RentACar.MAUI.ViewModels
                     return;
                 }
                 await _dialogService.ShowAlertAsync("Başarılı", updateMyProfileResult.Message ?? "Profil bilgileriniz güncellendi.");
-                await Shell.Current.GoToAsync("..");
+                await _navigationService.GoBackAsync();
 
             }
             catch (Exception ex)
