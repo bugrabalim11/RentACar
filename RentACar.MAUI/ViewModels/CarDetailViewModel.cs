@@ -15,13 +15,15 @@ namespace RentACar.MAUI.ViewModels
         private readonly IDialogService _dialogService;
         private readonly ITokenService _tokenService;
         private readonly ICustomerService _customerService;
+        private readonly INavigationService _navigationService;
 
-        public CarDetailViewModel(ICarService carService, IDialogService dialogService, ITokenService tokenService, ICustomerService customerService)
+        public CarDetailViewModel(ICarService carService, IDialogService dialogService, ITokenService tokenService, ICustomerService customerService, INavigationService navigationService)
         {
             _carService = carService;
             _dialogService = dialogService;
             _tokenService = tokenService;
             _customerService = customerService;
+            _navigationService = navigationService;
             GoToRentalCommand = new Command(async () => await GoToRentalAsync());
         }
         public ICommand GoToRentalCommand { get; }
@@ -73,7 +75,7 @@ namespace RentACar.MAUI.ViewModels
             if (!await _tokenService.IsAuthenticatedAsync())
             {
                 await _dialogService.ShowAlertAsync("Giriş Gerekli", "Araç kiralayabilmek için giriş yapmalısınız.");
-                await Shell.Current.GoToAsync(nameof(LoginView));
+                await _navigationService.NavigateToAsync(nameof(LoginView));
                 return;
             }
             if (IsBusy) return;
@@ -86,7 +88,7 @@ namespace RentACar.MAUI.ViewModels
                     bool isConfirmed = await _dialogService.ShowConfirmationAsync("Sürücü Bilgileri Eksik", "Araç kiralayabilmek için önce sürücü bilgilerinizi tamamlamanız gerekiyor. Şimdi tamamlamak ister misiniz?");
                     if (isConfirmed)
                     {
-                        await Shell.Current.GoToAsync(nameof(PersonalInfoView));
+                        await _navigationService.NavigateToAsync(nameof(PersonalInfoView));
                     }
                     return;
                 }
@@ -101,7 +103,7 @@ namespace RentACar.MAUI.ViewModels
                 IsBusy = false;
             }
             var priceString = CarDetail.DailyPrice.ToString(CultureInfo.InvariantCulture);
-            await Shell.Current.GoToAsync($"{nameof(RentalView)}?CarId={CarDetail.Id}&DailyPrice={priceString}");
+            await _navigationService.NavigateToAsync($"{nameof(RentalView)}?CarId={CarDetail.Id}&DailyPrice={priceString}");
         }
     }
 }

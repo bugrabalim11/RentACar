@@ -6,9 +6,13 @@ namespace RentACar.MAUI.Services.Concrete
     {
         private bool _isNavigating;
 
-        public Task GoBackAsync()
+        public Task GoBackAsync(int steps = 1)
         {
-            return NavigateToAsync("..");
+            if (steps <= 0) return Task.CompletedTask;
+
+            var route = string.Join("/", Enumerable.Repeat("..", steps));
+
+            return NavigateToAsync(route);
         }
 
         public async Task NavigateToAsync(string route, IDictionary<string, object>? parameters = null)

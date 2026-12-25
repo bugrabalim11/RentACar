@@ -9,11 +9,13 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly IAuthService _authService;
         private readonly IDialogService _dialogService;
+        private readonly INavigationService _navigationService;
 
-        public ChangePasswordViewModel(IAuthService authService, IDialogService dialogService)
+        public ChangePasswordViewModel(IAuthService authService, IDialogService dialogService, INavigationService navigationService)
         {
             _authService = authService;
             _dialogService = dialogService;
+            _navigationService = navigationService;
             ChangePasswordCommand = new Command(async () => await PerformChangePasswordAsync());
         }
 
@@ -52,13 +54,13 @@ namespace RentACar.MAUI.ViewModels
             {
                 IsBusy = true;
                 var result = await _authService.ChangePasswordAsync(userChangePasswordDto);
-                if (!result.Success) 
+                if (!result.Success)
                 {
                     await _dialogService.ShowAlertAsync("Hata", result.Message ?? "Şifre değiştirme işlemi başarısız oldu.");
                     return;
                 }
                 await _dialogService.ShowAlertAsync("Başarılı", result.Message ?? "Şifre başarıyla güncellendi.");
-                await Shell.Current.GoToAsync("..");
+                await _navigationService.GoBackAsync();
 
             }
             catch (Exception ex)

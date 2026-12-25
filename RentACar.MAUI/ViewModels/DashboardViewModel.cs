@@ -11,11 +11,13 @@ namespace RentACar.MAUI.ViewModels
     {
         private readonly ICarService _carService;
         private readonly IDialogService _dialogService;
+        private readonly INavigationService _navigationService;
 
-        public DashboardViewModel(ICarService carService, IDialogService dialogService)
+        public DashboardViewModel(ICarService carService, IDialogService dialogService, INavigationService navigationService)
         {
             _carService = carService;
             _dialogService = dialogService;
+            _navigationService = navigationService;
             SelectCarCommand = new Command<CarResultDto>(async (car) => await GoToCarDetailAsync(car));
         }
         public ICommand SelectCarCommand { get; }
@@ -53,7 +55,7 @@ namespace RentACar.MAUI.ViewModels
         private async Task GoToCarDetailAsync(CarResultDto car)
         {
             if (car == null) return;
-            await Shell.Current.GoToAsync($"{nameof(CarDetailView)}?CarId={car.Id}");
+            await _navigationService.NavigateToAsync($"{nameof(CarDetailView)}?CarId={car.Id}");
         }
     }
 }
