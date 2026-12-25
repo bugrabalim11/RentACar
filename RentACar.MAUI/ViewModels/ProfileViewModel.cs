@@ -10,18 +10,20 @@ namespace RentACar.MAUI.ViewModels
         private readonly ITokenService _tokenService;
         private readonly IDialogService _dialogService;
         private readonly IUserService _userService;
+        private readonly INavigationService _navigationService;
 
-        public ProfileViewModel(ITokenService tokenService, IDialogService dialogService, IUserService userService)
+        public ProfileViewModel(ITokenService tokenService, IDialogService dialogService, IUserService userService, INavigationService navigationService)
         {
             _tokenService = tokenService;
             _dialogService = dialogService;
             _userService = userService;
-            GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(LoginView)));
-            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(RegisterView)));
-            GoToMyRentalsCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(MyRentalView)));
-            GoToPersonalInfoCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(PersonalInfoView)));
-            GoToChangePasswordCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ChangePasswordView)));
-            GoToContactCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(ContactView)));
+            _navigationService = navigationService;
+            GoToLoginCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(LoginView)));
+            GoToRegisterCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(RegisterView)));
+            GoToMyRentalsCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(MyRentalView)));
+            GoToPersonalInfoCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(PersonalInfoView)));
+            GoToChangePasswordCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(ChangePasswordView)));
+            GoToContactCommand = new Command(async () => await _navigationService.NavigateToAsync(nameof(ContactView)));
             GoToLogoutCommand = new Command(async () => await LogoutAsync());
             DeleteMyAccountCommand = new Command(async () => await DeleteMyAccountAsync());
         }
