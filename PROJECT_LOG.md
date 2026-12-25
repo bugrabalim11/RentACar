@@ -1,15 +1,12 @@
-Sıradaki Adım: main üzerinden refactor/maui-profile-navigation dalı açılacak; ProfileViewModel içindeki
-6 yönlendirme komutu tek bir güvenli yardımcı metotta (NavigateSafelyAsync: IsBusy + try/catch/finally)
-toplanacak. Ardından:
+Sıradaki Adım: main üzerinden refactor/maui-global-navigation dalı açılacak; 
+kalan tüm ViewModel'lerdeki Shell.Current.GoToAsync çağrıları INavigationService üzerine taşınacak.
+Ardından:
 1) Refresh Token altyapısı (API + MAUI),
 2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
 sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil) son dokunuşlarla
 Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- ProfileViewModel içindeki 6 yönlendirme komutunun (Login, Register, MyRentals, PersonalInfo, ChangePassword, 
-  Contact) tek bir NavigateSafelyAsync metodunda DRY ve çift tıklama korumalı şekilde birleştirilmesi 
-  (sıradaki: refactor/maui-profile-navigation).
 - Refresh Token altyapısının (API + MAUI) geliştirilmesi.
 - Login ekranına "Şifremi Unuttum" akışının eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
@@ -19,7 +16,20 @@ Not / Backlog:
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> feat/maui-contact-and-about (tamamlandı) <---
+---> refactor/maui-profile-navigation (tamamlandı) <---
+
+ 25.12.2026 (INavigationService Altyapısı, requiresAuth Temizliği & ProfileViewModel Refactor):
+ main üzerinden refactor/maui-profile-navigation dalı açıldı. Sayfa geçişlerini merkezi ve
+ test edilebilir hale getirmek (Dependency Inversion) için INavigationService (NavigateToAsync,
+ GoBackAsync) ve tek turnikeli (_isNavigating), null/boş rota korumalı, try/catch/finally
+ güvenceli NavigationService oluşturulup MauiProgram.cs içine AddSingleton olarak kaydedildi
+ (parametreli geçişte çift çağrıyı önleyen if/else akışı ve Türkçe XML summary eklendi).
+ Ayrı bir commit ile anonim IContactInfoService ve IContactMessageService kayıtlarına
+ requiresAuth: false eklendi (IOfficeService ile tutarlılık). ProfileViewModel içine
+ INavigationService enjekte edilerek 6 yönlendirme komutu (Login, Register, MyRentals,
+ PersonalInfo, ChangePassword, Contact) NavigateToAsync üzerine taşındı.
+
+---> Branch (feat/maui-contact-and-about tamamlandı) <---
 
  24.12.2026 (ContactView, ContactViewModel & ProfileView DRY Yönlendirmesi):
  ContactViewModel (IContactInfoService, IContactMessageService, IDialogService) BaseViewModel'den
