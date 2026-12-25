@@ -60,6 +60,7 @@ namespace RentACar.MAUI
 
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ITokenService, TokenService>();
+            builder.Services.AddSingleton<INavigationService, NavigationService>();
 
             return builder.Build();
         }
