@@ -1,25 +1,43 @@
-Sıradaki Adım: main üzerinden yeni dal açılacak;
-1) Refresh Token altyapısı (API + MAUI),
-2) Login ekranına "Şifremi Unuttum" akışı tamamlanacak;
-sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
-son dokunuşlarla Docker/canlıya çıkış aşamasına geçilecek.
+Sıradaki Adım: feat/api-refresh-token dalında devam edilecek;
+1) AuthManager içine RefreshTokenAsync (Token Rotation) ve LogoutAsync (iptal/revoke) eklenecek,
+   AuthController uçları (/refresh-token, /logout) yazılıp Swagger/Postman ile test edilerek main'e merge edilecek.
+2) Faz 2 (feat/maui-refresh-token): MAUI SecureStorage kaydı ve 401 sonrası sessiz token yenileme.
+3) Login ekranına MailKit + 6 haneli OTP ile "Şifremi Unuttum" akışı eklenecek.
+Sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
+Docker/canlıya çıkış aşamasına geçilecek.
 
 Not / Backlog:
-- Refresh Token altyapısının (API + MAUI) geliştirilmesi (sıradaki).
-- Login ekranına "Şifremi Unuttum" akışının eklenmesi.
+- Refresh Token altyapısının tamamlanması (API Parça 3B + Controller + MAUI Faz 2) (sıradaki).
+- Login ekranına "Şifremi Unuttum" akışının (MailKit + 6 haneli hash'li OTP + eski oturumları düşürme) eklenmesi.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
 - Genel mimari inceleme (röntgen):
-  * CustomerRepository Include(Rentals) -> Projection optimizasyonu ve NuGet güvenlik uyarıları.
-  * ChangePasswordViewModel, LoginViewModel ve RegisterViewModel property'lerinde OnPropertyChanged() kontrolü ve gereksiz `this.` ön eklerinin temizliği.
-  * PersonalInfoView.xaml TotalRentals etiketinde IsVisible="{Binding HasCustomerProfile}" kontrolü.
-  * ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
-  * CarDetailViewModel.GoToRentalAsync içinde IsBusy kilidinin metodun en üstüne taşınması ve RentalView geçişinde query string yerine IDictionary<string, object> değerlendirilmesi.
-  * DashboardViewModel.GoToCarDetailAsync parametresinin nullable (CarResultDto?) işaretlenmesi ve büyük listeler için toplu ekleme/sayfalama notu.
-  * MyRentalViewModel.MyRentals koleksiyonunun `{ get; }` salt okunur referans yapılması.
+  - CustomerRepository Include(Rentals) -> Projection optimizasyonu ve kalan NuGet paket kontrolleri.
+  - ChangePasswordViewModel, LoginViewModel ve RegisterViewModel property'lerinde OnPropertyChanged() kontrolü ve gereksiz `this.` ön eklerinin temizliği.
+  - PersonalInfoView.xaml TotalRentals etiketinde IsVisible="{Binding HasCustomerProfile}" kontrolü.
+  - ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
+  - CarDetailViewModel.GoToRentalAsync içinde IsBusy kilidinin metodun en üstüne taşınması ve RentalView geçişinde query string yerine IDictionary<string, object> değerlendirilmesi.
+  - DashboardViewModel.GoToCarDetailAsync parametresinin nullable (CarResultDto?) işaretlenmesi ve büyük listeler için toplu ekleme/sayfalama notu.
+  - MyRentalViewModel.MyRentals koleksiyonunun `{ get; }` salt okunur referans yapılması.
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
 
----> refactor/maui-global-navigation (tamamlandı) <---
+---> feat/api-refresh-token (devam ediyor) <---
+
+ 26.12.2026 (Refresh Token Altyapısı — Core, Güvenlik Yaması, Migration, Repository & AuthManager Giriş):
+ main üzerinden feat/api-refresh-token dalı açıldı. Core katmanında RefreshToken entity'si
+ (BaseEntity/IEntity, UserId, TokenHash, ExpirationDate, RevokedDate ve salt okunur IsExpired/IsRevoked/IsActive),
+ TokenOptions.RefreshTokenExpiration (appsettings.json: 7 gün), AccessToken alanları,
+ ITokenHelper/JwtHelper.CreateRefreshToken (64 byte RandomNumberGenerator + Base64) ve
+ HashingHelper.CreateSha256Hash eklendi. Migration'ı engelleyen Microsoft.Bcl.Cryptography (10.0.2)
+ NU1903 yüksek güvenlik açığı 6 projede güvenli 10.x sürümüne yükseltilerek giderildi.
+ RentACarContext içine RefreshTokens DbSet, global soft-delete filtresi ve TokenHash Unique Index
+ eklenip AddRefreshTokenTable migration'ı PostgreSQL'e basıldı. IRefreshTokenRepository ve
+ RefreshTokenRepository oluşturuldu (Autofac assembly scanning ile otomatik kayıt). AuthManager'a
+ IRefreshTokenRepository ve IConfiguration üzerinden TokenOptions enjekte edilerek CreateAccessTokenAsync
+ içinde ham Refresh Token üretimi, SHA-256 hash'leyerek DB'ye kayıt ve AccessToken paketine ekleme
+ tamamlandı (LoginAsync ve RegisterAsync otomatik kapsandı).
+
+---> Branch (refactor/maui-global-navigation tamamlandı) <---
 
  25.12.2026 (Tüm ViewModel'lerde INavigationService Geçişi & Çoklu Geri Dönüş):
  main üzerinden refactor/maui-global-navigation dalı açıldı. Birden fazla sayfa geri dönüş
