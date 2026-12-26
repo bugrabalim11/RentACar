@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.Extensions.Configuration;
 using RentACar.Business.Abstract;
 using RentACar.Business.Rules;
 using RentACar.Core.Aspects.Autofac.Transaction;
@@ -8,6 +9,7 @@ using RentACar.Core.Utilities.Business;
 using RentACar.Core.Utilities.Results;
 using RentACar.Core.Utilities.Security.Hashing;
 using RentACar.Core.Utilities.Security.Jwt;
+using RentACar.DataAccess.Abstract;
 using RentACar.Dtos.AuthDtos;
 using RentACar.Dtos.UserDtos;
 using RentACar.Dtos.UserOperationClaimDtos;
@@ -21,15 +23,22 @@ namespace RentACar.Business.Concrete
         private readonly IMapper _mapper;
         private readonly IAdminUserOperationClaimService _adminUserOperationClaimService;
         private readonly IOperationClaimService _operationClaimService;
+        private readonly IRefreshTokenRepository _refreshTokenRepository;
+        private readonly TokenOptions _tokenOptions;
         private readonly AuthBusinessRules _authBusinessRules;
 
-        public AuthManager(IUserAuthService userAuthService, ITokenHelper tokenHelper, IMapper mapper, IAdminUserOperationClaimService adminUserOperationClaimService, IOperationClaimService operationClaimService, AuthBusinessRules authBusinessRules)
+        public AuthManager(IUserAuthService userAuthService, ITokenHelper tokenHelper,
+            IMapper mapper, IAdminUserOperationClaimService adminUserOperationClaimService,
+            IOperationClaimService operationClaimService, AuthBusinessRules authBusinessRules,
+            IRefreshTokenRepository refreshTokenRepository, IConfiguration configuration)
         {
             _userAuthService = userAuthService;
             _tokenHelper = tokenHelper;
             _mapper = mapper;
             _adminUserOperationClaimService = adminUserOperationClaimService;
             _operationClaimService = operationClaimService;
+            _refreshTokenRepository = refreshTokenRepository;
+            _tokenOptions = configuration.GetSection("TokenOptions").Get<TokenOptions>() ?? new TokenOptions();
             _authBusinessRules = authBusinessRules;
         }
 
@@ -61,13 +70,26 @@ namespace RentACar.Business.Concrete
             throw new NotImplementedException("Refresh token mimarisi V2'de eklenecek.");
         }
 
-        // TODO: [V2 - Mobil API Entegrasyonu] 
-        // 1. Kullanıcı login/register olduğunda AccessToken'ın yanında uzun ömürlü bir RefreshToken üretilecek.
-        // 2. Üretilen RefreshToken, UserTokens tablosuna (veritabanına) bitiş tarihiyle kaydedilecek.
         public async Task<IDataResult<AccessToken>> CreateAccessTokenAsync(User user)
         {
             var claimsResult = await _userAuthService.GetClaimsAsync(user);
             var accessToken = _tokenHelper.CreateToken(user, claimsResult.Data);
+
+            var rawRefreshToken = _tokenHelper.CreateRefreshToken();
+            var tokenHash = HashingHelper.CreateSha256Hash(rawRefreshToken);
+
+            var refreshTokenEntity = new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = tokenHash,
+                ExpirationDate = DateTime.UtcNow.AddDays(_tokenOptions.RefreshTokenExpiration)
+            };
+
+            await _refreshTokenRepository.AddAsync(refreshTokenEntity);
+
+            accessToken.RefreshToken = rawRefreshToken;
+            accessToken.RefreshTokenExpiration = refreshTokenEntity.ExpirationDate;
+
             return new SuccessDataResult<AccessToken>(accessToken, "Erişim bileti (Token) başarıyla oluşturuldu.");
         }
 
@@ -117,7 +139,7 @@ namespace RentACar.Business.Concrete
 
             user.PasswordHash = passwordHash;
             user.PasswordSalt = passwordSalt;
-            user.IsDeleted = false;  
+            user.IsDeleted = false;
 
             await _userAuthService.AddAsync(user);
 
