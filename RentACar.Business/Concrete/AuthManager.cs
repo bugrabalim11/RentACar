@@ -64,12 +64,6 @@ namespace RentACar.Business.Concrete
             return new SuccessResult(result.Message ?? "Şifre başarıyla değiştirildi.");
         }
 
-        public async Task<IResult> LogoutAsync(string refreshToken)
-        {
-            // TODO: [V2 - Mobil API Entegrasyonu] Gelen refreshToken veritabanından bulunup silinecek (Invalidate işlemi).
-            throw new NotImplementedException("Refresh token mimarisi V2'de eklenecek.");
-        }
-
         public async Task<IDataResult<AccessToken>> CreateAccessTokenAsync(User user)
         {
             var claimsResult = await _userAuthService.GetClaimsAsync(user);
@@ -154,6 +148,53 @@ namespace RentACar.Business.Concrete
             var accessTokenResult = await CreateAccessTokenAsync(user);
 
             return new SuccessDataResult<AccessToken>(accessTokenResult.Data, "Kayıt işlemi başarıyla tamamlandı.");
+        }
+
+        public async Task<IResult> LogoutAsync(string refreshToken)
+        {
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                return new SuccessResult("Çıkış yapıldı.");
+            }
+
+            var tokenHash = HashingHelper.CreateSha256Hash(refreshToken);
+            var existingToken = await _refreshTokenRepository.GetAsync(rt => rt.TokenHash == tokenHash);
+            if (existingToken != null && !existingToken.IsRevoked)
+            {
+                existingToken.RevokedDate = DateTime.UtcNow;
+                await _refreshTokenRepository.UpdateAsync(existingToken);
+            }
+
+            return new SuccessResult("Oturum başarıyla sonlandırıldı.");
+        }
+
+        [TransactionScopeAspect]
+        public async Task<IDataResult<AccessToken>> RefreshTokenAsync(string refreshToken)
+        {
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                throw new BusinessException("Oturum bilgisi bulunamadı. Lütfen tekrar giriş yapın.");
+            }
+
+            var tokenHash = HashingHelper.CreateSha256Hash(refreshToken);
+            var existingToken = await _refreshTokenRepository.GetAsync(rt => rt.TokenHash == tokenHash);
+            if (existingToken == null || !existingToken.IsActive)
+            {
+                throw new BusinessException("Geçersiz veya süresi dolmuş oturum. Lütfen tekrar giriş yapın.");
+            }
+
+            var userResult = await _userAuthService.GetByIdForAuthAsync(existingToken.UserId);
+            if (!userResult.Success || userResult.Data == null)
+            {
+                throw new BusinessException("Geçersiz oturum lütfen tekrar giriş yapın.");
+            }
+
+            existingToken.RevokedDate = DateTime.UtcNow;
+            await _refreshTokenRepository.UpdateAsync(existingToken);
+
+            var newTokenResult = await CreateAccessTokenAsync(userResult.Data);
+
+            return new SuccessDataResult<AccessToken>(newTokenResult.Data, "Oturum başarıyla yenilendi.");
         }
     }
 }

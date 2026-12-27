@@ -13,5 +13,6 @@ namespace RentACar.Business.Abstract
         Task<IDataResult<AccessToken>> CreateAccessTokenAsync(User user);
         Task<IResult> ChangePasswordAsync(int userId, UserChangePasswordDto userChangePasswordDto);
         Task<IResult> LogoutAsync(string refreshToken);
+        Task<IDataResult<AccessToken>> RefreshTokenAsync(string refreshToken);
     }
 }
