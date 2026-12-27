@@ -41,5 +41,19 @@ namespace RentACar.API.Controllers
             var result = await _authService.ChangePasswordAsync(userId, userForChangePasswordDto);
             return Ok(result);
         }
+
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestDto refreshTokenRequestDto)
+        {
+            var result = await _authService.RefreshTokenAsync(refreshTokenRequestDto.RefreshToken);
+            return Ok(result.Data);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] RefreshTokenRequestDto refreshTokenRequestDto)
+        {
+            var result=await _authService.LogoutAsync(refreshTokenRequestDto.RefreshToken);
+            return Ok(result);
+        }
     }
 }
