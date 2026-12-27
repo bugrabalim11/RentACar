@@ -1,14 +1,13 @@
-Sıradaki Adım: feat/api-refresh-token dalında devam edilecek;
-1) AuthManager içine RefreshTokenAsync (Token Rotation) ve LogoutAsync (iptal/revoke) eklenecek,
-   AuthController uçları (/refresh-token, /logout) yazılıp Swagger/Postman ile test edilerek main'e merge edilecek.
-2) Faz 2 (feat/maui-refresh-token): MAUI SecureStorage kaydı ve 401 sonrası sessiz token yenileme.
-3) Login ekranına MailKit + 6 haneli OTP ile "Şifremi Unuttum" akışı eklenecek.
+Sıradaki Adım: main üzerinden yeni dal (feat/maui-refresh-token) açılacak;
+1) Faz 2 (MAUI Refresh Token): SecureStorage ile çift token kaydı, 401 sonrası sessiz token yenileme ve Logout entegrasyonu.
+2) Login ekranına MailKit + 6 haneli hash'li OTP ile "Şifremi Unuttum" akışı ve şifre değişikliğinde (ChangePasswordAsync / ResetPasswordAsync) tüm aktif Refresh Token'ların toplu iptali (RevokeAllUserTokensAsync).
 Sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
-Docker/canlıya çıkış aşamasına geçilecek.
+Docker/canlıya çıkış ve temel Unit Testler aşamasına geçilecek.
 
 Not / Backlog:
-- Refresh Token altyapısının tamamlanması (API Parça 3B + Controller + MAUI Faz 2) (sıradaki).
-- Login ekranına "Şifremi Unuttum" akışının (MailKit + 6 haneli hash'li OTP + eski oturumları düşürme) eklenmesi.
+- Faz 2: MAUI Refresh Token altyapısının geliştirilmesi (SecureStorage + 401 sessiz yenileme + Logout) (sıradaki).
+- Login ekranına "Şifremi Unuttum" akışının (MailKit + 6 haneli hash'li OTP) eklenmesi ve ChangePasswordAsync + ResetPasswordAsync içinde tüm aktif Refresh Token'ların toplu iptali ([TransactionScopeAspect] ile).
+- İleriki API iyileştirmesi: Süresi dolmuş / iptal edilmiş eski RefreshToken kayıtları için periyodik temizlik BackgroundService'i.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
 - Genel mimari inceleme (röntgen):
   - CustomerRepository Include(Rentals) -> Projection optimizasyonu ve kalan NuGet paket kontrolleri.
@@ -19,9 +18,19 @@ Not / Backlog:
   - DashboardViewModel.GoToCarDetailAsync parametresinin nullable (CarResultDto?) işaretlenmesi ve büyük listeler için toplu ekleme/sayfalama notu.
   - MyRentalViewModel.MyRentals koleksiyonunun `{ get; }` salt okunur referans yapılması.
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
-- MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler.
+- MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler (xUnit + Moq).
 
----> feat/api-refresh-token (devam ediyor) <---
+---> feat/api-refresh-token (tamamlandı) <---
+
+ 27.12.2026 (Token Rotation, Logout & API Uçları):
+ IAuthService ve AuthManager içine [TransactionScopeAspect] korumalı RefreshTokenAsync
+ (gelen ham token'ı SHA-256 ile özetleyip DB'de doğrulama, IsActive kontrolü, eski token'a
+ RevokedDate basarak Token Rotation uygulama ve CreateAccessTokenAsync ile yeni çift token üretme)
+ ve idempotent LogoutAsync (RevokedDate ile oturum sonlandırma) eklendi. RentACar.Dtos/AuthDtos
+ altında RefreshTokenRequestDto oluşturuldu; AuthsController içine [Authorize] olmadan çalışan
+ POST /api/auths/refresh-token ve POST /api/auths/logout uçları eklendi. Scalar üzerinden Login,
+ Token Rotation (RT1 -> RT2), eski token reddi (BusinessException) ve Logout + iptal doğrulaması
+ canlı test edilip PostgreSQL üzerinden teyit edildi.
 
  26.12.2026 (Refresh Token Altyapısı — Core, Güvenlik Yaması, Migration, Repository & AuthManager Giriş):
  main üzerinden feat/api-refresh-token dalı açıldı. Core katmanında RefreshToken entity'si
