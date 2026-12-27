@@ -3,12 +3,13 @@ using Microsoft.IdentityModel.Tokens;
 using RentACar.Core.Entities.Concrete;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace RentACar.Core.Utilities.Security.Jwt
 {
     /// <summary>
-    /// Microsoft.IdentityModel.Tokens kullanarak, sisteme giriş yapan kullanıcılar için JWT üretir.
+    /// Microsoft.IdentityModel.Tokens ve kriptografik üreteçler kullanarak kullanıcılar için JWT ve Refresh Token üretir.
     /// </summary>
     public class JwtHelper : ITokenHelper
     {
@@ -51,6 +52,12 @@ namespace RentACar.Core.Utilities.Security.Jwt
                 Token = new JwtSecurityTokenHandler().WriteToken(jwtToken),
                 Expiration = jwtToken.ValidTo
             };
+        }
+
+        public string CreateRefreshToken()
+        {
+            var byteRefreshToken = RandomNumberGenerator.GetBytes(64);
+            return Convert.ToBase64String(byteRefreshToken);
         }
     }
 }

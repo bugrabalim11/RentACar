@@ -4,7 +4,8 @@ using System.Text;
 namespace RentACar.Core.Utilities.Security.Hashing
 {
     /// <summary>
-    /// Kullanıcı şifrelerinin güvenliği için Hash (Kriptografik Özet) ve Salt (Tuzlama) işlemlerini yürüten yardımcı sınıftır.
+    /// Kullanıcı şifreleri (HMACSHA512 + Salt) ve token gibi hassas veriler (SHA-256) için 
+    /// kriptografik özet (Hash) işlemlerini yürüten yardımcı sınıftır.
     /// </summary>
     public static class HashingHelper
     {
@@ -26,6 +27,13 @@ namespace RentACar.Core.Utilities.Security.Hashing
 
                 return CryptographicOperations.FixedTimeEquals(computedHash, passwordHash);
             }
+        }
+
+        public static string CreateSha256Hash(string input)
+        {
+            var inputBytes = Encoding.UTF8.GetBytes(input);
+            var hashBytes = SHA256.HashData(inputBytes);
+            return Convert.ToBase64String(hashBytes);
         }
     }
 }

@@ -29,6 +29,7 @@ namespace RentACar.DataAccess.Concrete.EntityFramework
         public DbSet<CarImage> CarImages { get; set; }
         public DbSet<CarMaintenance> CarMaintenances { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
@@ -83,7 +84,11 @@ namespace RentACar.DataAccess.Concrete.EntityFramework
             modelBuilder.Entity<CarImage>().HasQueryFilter(ci => ci.IsDeleted == false);
             modelBuilder.Entity<CarMaintenance>().HasQueryFilter(cm => cm.IsDeleted == false);
             modelBuilder.Entity<Payment>().HasQueryFilter(p => p.IsDeleted == false);
+            modelBuilder.Entity<RefreshToken>().HasQueryFilter(rt => rt.IsDeleted == false);
 
+            modelBuilder.Entity<RefreshToken>()
+                .HasIndex(rt => rt.TokenHash)
+                .IsUnique();
 
             // --- DATA SEEDING (VERİ TOHUMLAMA) ALANI ---
             byte[] passwordSalt = System.Text.Encoding.UTF8.GetBytes("RentACar-Secret-Static-Salt-Key-123");
