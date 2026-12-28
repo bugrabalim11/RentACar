@@ -1,16 +1,17 @@
-Sıradaki Adım: main üzerinden yeni dal (feat/maui-refresh-token) açılacak;
-1) Faz 2 (MAUI Refresh Token): SecureStorage ile çift token kaydı, 401 sonrası sessiz token yenileme ve Logout entegrasyonu.
+Sıradaki Adım: Aktif feat/maui-refresh-token dalı tamamlanacak;
+1) Faz 2 Kalan Kısım (MAUI Refresh Token): IAuthService.LogoutAsync + ProfileViewModel entegrasyonu, API'de geçici 1 dakikalık JWT (ClockSkew kontrolü dahil) ile MAUI emülatöründe canlı sessiz yenileme + Logout testi ve main'e merge.
 2) Login ekranına MailKit + 6 haneli hash'li OTP ile "Şifremi Unuttum" akışı ve şifre değişikliğinde (ChangePasswordAsync / ResetPasswordAsync) tüm aktif Refresh Token'ların toplu iptali (RevokeAllUserTokensAsync).
 Sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
 Docker/canlıya çıkış ve temel Unit Testler aşamasına geçilecek.
 
 Not / Backlog:
-- Faz 2: MAUI Refresh Token altyapısının geliştirilmesi (SecureStorage + 401 sessiz yenileme + Logout) (sıradaki).
+- Faz 2 (devam ediyor): IAuthService.LogoutAsync + ProfileViewModel entegrasyonu ve 1 dakikalık JWT ile canlı emülatör testi (sıradaki).
 - Login ekranına "Şifremi Unuttum" akışının (MailKit + 6 haneli hash'li OTP) eklenmesi ve ChangePasswordAsync + ResetPasswordAsync içinde tüm aktif Refresh Token'ların toplu iptali ([TransactionScopeAspect] ile).
 - İleriki API iyileştirmesi: Süresi dolmuş / iptal edilmiş eski RefreshToken kayıtları için periyodik temizlik BackgroundService'i.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
 - Genel mimari inceleme (röntgen):
   - CustomerRepository Include(Rentals) -> Projection optimizasyonu ve kalan NuGet paket kontrolleri.
+  - TokenService içindeki GetValidTokenAsync / GetValidRefreshTokenAsync tekrarının ortak yardımcı metoda (DRY) çekilmesi.
   - ChangePasswordViewModel, LoginViewModel ve RegisterViewModel property'lerinde OnPropertyChanged() kontrolü ve gereksiz `this.` ön eklerinin temizliği.
   - PersonalInfoView.xaml TotalRentals etiketinde IsVisible="{Binding HasCustomerProfile}" kontrolü.
   - ContactMessageManager içindeki .ToLower() -> .ToLowerInvariant() kontrolü.
@@ -20,7 +21,22 @@ Not / Backlog:
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler (xUnit + Moq).
 
----> feat/api-refresh-token (tamamlandı) <---
+---> feat/maui-refresh-token (devam ediyor) <---
+
+ 28.12.2026 (MAUI Refresh Token Çekirdek Altyapısı — TokenService, TokenRefreshService & AuthHeaderHandler):
+ feat/maui-refresh-token dalında çift token saklama ve sessiz yenileme altyapısı kuruldu.
+ RentACar.MAUI/Models altında TokenResponseDto (RefreshToken, RefreshTokenExpiration) güncellendi
+ ve RefreshTokenRequestDto eklendi. ITokenService / TokenService 4 anahtarlı SecureStorage yapısına
+ geçirildi (GetValidRefreshTokenAsync eklendi, GetValidTokenAsync içinden ClearToken kaldırıldı,
+ IsAuthenticatedAsync çift token kontrolüne güncellendi); LoginViewModel ve RegisterViewModel yeni
+ SaveTokenAsync imzasına uyarlandı. Circular Dependency'yi önlemek için MauiProgram.cs'te
+ requiresAuth: false ile kayıtlı ITokenRefreshService / TokenRefreshService eklendi; static
+ SemaphoreSlim(1, 1) kilidi ve failedAccessToken çift kontrolü (double-check) ile eşzamanlı 401
+ yarış durumu (Race Condition) koruması, yalnızca 400/401 yanıtlarında ClearToken() disiplini
+ kuruldu. AuthHeaderHandler proaktif (istek öncesi) ve reaktif (401 sonrası CloneRequestAsync ile
+ gövde/başlık kopyalayıp tek seferlik tekrar deneme) çift katmanlı sessiz yenileme yapısına geçirildi.
+
+---> Branch (feat/api-refresh-token tamamlandı) <---
 
  27.12.2026 (Token Rotation, Logout & API Uçları):
  IAuthService ve AuthManager içine [TransactionScopeAspect] korumalı RefreshTokenAsync
