@@ -43,6 +43,7 @@ namespace RentACar.MAUI.Services.Concrete
         {
             return GetValidTokenAsync() != null || GetValidRefreshTokenAsync() != null;
         }
+
         public async Task<string?> GetValidRefreshTokenAsync()
         {
             var refreshToken = await SecureStorage.Default.GetAsync(RefreshTokenKey);
