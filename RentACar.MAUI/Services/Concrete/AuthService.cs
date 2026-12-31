@@ -46,6 +46,22 @@ namespace RentACar.MAUI.Services.Concrete
             return new ApiResponse<TokenResponseDto> { Success = true, Data = tokenData };
         }
 
+        public async Task<ApiResponse> LogoutAsync(RefreshTokenRequestDto refreshTokenRequestDto)
+        {
+            using var response = await _httpClient.PostAsJsonAsync("api/auths/logout", refreshTokenRequestDto);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMessage = await response.ExtractErrorMessageAsync();
+                return new ApiResponse { Success = false, Message = errorMessage };
+            }
+            var responseJson = await response.Content.ReadFromJsonAsync<ApiResponse>();
+            if (responseJson == null)
+            {
+                return new ApiResponse { Success = false, Message = "Sunucudan geçersiz yanıt alındı." };
+            }
+            return responseJson;
+        }
+
         public async Task<ApiResponse<TokenResponseDto>> RegisterAsync(RegisterRequestDto registerRequestDto)
         {
             using var response = await _httpClient.PostAsJsonAsync("api/auths/register", registerRequestDto);
