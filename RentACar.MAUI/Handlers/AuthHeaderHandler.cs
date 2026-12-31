@@ -11,6 +11,7 @@ namespace RentACar.MAUI.Handlers
     {
         private readonly ITokenService _tokenService;
         private readonly ITokenRefreshService _tokenRefreshService;
+        private static readonly string[] _anonymousAuthEndpoints = { "/api/auths/login", "/api/auths/register", "/api/auths/logout" };
 
         public AuthHeaderHandler(ITokenService tokenService, ITokenRefreshService tokenRefreshService)
         {
@@ -18,10 +19,26 @@ namespace RentACar.MAUI.Handlers
             _tokenRefreshService = tokenRefreshService;
         }
 
+        private static bool IsAnonymousAuthEndpoint(Uri? uri)
+        {
+            if (uri == null)
+            {
+                return false;
+            }
+            var path = uri.AbsolutePath.TrimEnd('/');
+            return _anonymousAuthEndpoints.Any(endpoint =>
+                path.EndsWith(endpoint, StringComparison.OrdinalIgnoreCase));
+        }
+
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            if (IsAnonymousAuthEndpoint(request.RequestUri))
+            {
+                return await base.SendAsync(request, cancellationToken);
+            }
+
             var token = await _tokenService.GetValidTokenAsync();
 
             if (string.IsNullOrWhiteSpace(token))
