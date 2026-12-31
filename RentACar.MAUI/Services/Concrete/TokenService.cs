@@ -41,7 +41,14 @@ namespace RentACar.MAUI.Services.Concrete
 
         public async Task<bool> IsAuthenticatedAsync()
         {
-            return GetValidTokenAsync() != null || GetValidRefreshTokenAsync() != null;
+            var token = await GetValidTokenAsync();
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                return true;
+            }
+           
+            var refreshToken=await GetValidRefreshTokenAsync();
+            return !string.IsNullOrWhiteSpace(refreshToken);
         }
 
         public async Task<string?> GetValidRefreshTokenAsync()

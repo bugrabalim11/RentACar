@@ -12,8 +12,8 @@ namespace RentACar.API.Extensions
         /// </summary>
         public static void AddSecurityServices(this IServiceCollection services, IConfiguration configuration)
         {
-                var securityKey = configuration["TokenOptions:SecurityKey"]
-                ?? throw new ArgumentNullException("TokenOptions:SecurityKey", "appsettings.json içinde SecurityKey bulunamadı!");
+            var securityKey = configuration["TokenOptions:SecurityKey"]
+            ?? throw new ArgumentNullException("TokenOptions:SecurityKey", "appsettings.json içinde SecurityKey bulunamadı!");
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
           .AddJwtBearer(options =>
@@ -26,7 +26,8 @@ namespace RentACar.API.Extensions
                   ValidateIssuerSigningKey = true,
                   ValidIssuer = configuration["TokenOptions:Issuer"],
                   ValidAudience = configuration["TokenOptions:Audience"],
-                  IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(securityKey))
+                  IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(securityKey)),
+                  ClockSkew = TimeSpan.Zero
               };
           });
         }
