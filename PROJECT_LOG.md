@@ -1,11 +1,9 @@
-Sıradaki Adım: Aktif feat/maui-refresh-token dalı tamamlanacak;
-1) Faz 2 Kalan Kısım (MAUI Refresh Token): IAuthService.LogoutAsync + ProfileViewModel entegrasyonu, API'de geçici 1 dakikalık JWT (ClockSkew kontrolü dahil) ile MAUI emülatöründe canlı sessiz yenileme + Logout testi ve main'e merge.
-2) Login ekranına MailKit + 6 haneli hash'li OTP ile "Şifremi Unuttum" akışı ve şifre değişikliğinde (ChangePasswordAsync / ResetPasswordAsync) tüm aktif Refresh Token'ların toplu iptali (RevokeAllUserTokensAsync).
-Sonrasında genel mimari röntgen çekilip (CustomerRepository Include/Projection optimizasyonu dahil)
-Docker/canlıya çıkış ve temel Unit Testler aşamasına geçilecek.
+Sıradaki Adım:
+1) Yeni feature dalında (feat/forgot-password-otp) Login ekranına MailKit + 6 haneli hash'li OTP ile "Şifremi Unuttum" akışı ve şifre değişikliğinde (ChangePasswordAsync / ResetPasswordAsync) tüm aktif Refresh Token'ların toplu iptali (RevokeAllUserTokensAsync + [TransactionScopeAspect]).
+2) Genel mimari röntgen çekilmesi (CustomerRepository Include/Projection optimizasyonu ve backlog'daki kod kalitesi/UI cilaları).
+3) API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler (xUnit + Moq).
 
 Not / Backlog:
-- Faz 2 (devam ediyor): IAuthService.LogoutAsync + ProfileViewModel entegrasyonu ve 1 dakikalık JWT ile canlı emülatör testi (sıradaki).
 - Login ekranına "Şifremi Unuttum" akışının (MailKit + 6 haneli hash'li OTP) eklenmesi ve ChangePasswordAsync + ResetPasswordAsync içinde tüm aktif Refresh Token'ların toplu iptali ([TransactionScopeAspect] ile).
 - İleriki API iyileştirmesi: Süresi dolmuş / iptal edilmiş eski RefreshToken kayıtları için periyodik temizlik BackgroundService'i.
 - Ufak arayüz cilaları (ProfileView kart boşlukları ve ekran tutarlılığı kontrolleri).
@@ -21,7 +19,22 @@ Not / Backlog:
 - İleriki projeler notu: Anonim mesaj uçlarında gereksiz sıralı ID dönmemek için IDataResult<int> yerine IResult tercih edilmesi.
 - MVP tamamlandıktan sonra API/PostgreSQL'in Docker ile canlıya alınması, imzalı Release APK üretimi ve temel Unit Testler (xUnit + Moq).
 
----> feat/maui-refresh-token (devam ediyor) <---
+---> feat/maui-refresh-token (tamamlandı) <---
+
+ 31.12.2026 (MAUI Logout Entegrasyonu, Anonim Uç Muafiyeti, ClockSkew & Canlı Emülatör Doğrulaması):
+ Faz 2 tamamlandı. IAuthService ve AuthService içine RefreshTokenRequestDto alıp ApiResponse dönen
+ LogoutAsync (POST api/auths/logout) metodu eklendi. ProfileViewModel.LogoutAsync IAuthService ile
+ entegre edildi; internet kesintisi veya API hatasında dahi yerel SecureStorage kasasının ve oturum
+ durumunun (IsLoggedIn = false) kesin temizlenmesi için temizlik adımları finally bloğuna alındı.
+ AuthHeaderHandler içine IsAnonymousAuthEndpoint yardımcı metodu (/api/auths/login, /register, /logout)
+ eklenerek anonim auth uçları token ekleme/yenileme akışından muaf tutuldu ve süresi dolmuş JWT ile
+ çıkış yaparken arkada "Zombi Refresh Token" üretilme riski kapatıldı. API tarafında SecurityExtensions.cs
+ içine kalıcı olarak ClockSkew = TimeSpan.Zero eklendi. Geçici 1 dakikalık JWT süresiyle Android emülatörü
+ ve PostgreSQL (pgAdmin) üzerinden 4 senaryolu canlı test yapıldı; sessiz Token Rotation (RT1->RT2->RT3->RT4)
+ ve Logout sonrası tüm kayıtların iptali doğrulandı. Test sırasında TokenService.IsAuthenticatedAsync içinde
+ eksik await sebebiyle Task nesnesinin her zaman != null dönmesi (oturumun açık kalması) bug'ı breakpoint
+ ile tespit edilip early-return yapısıyla düzeltildi. Test sonrası AccessTokenExpiration normal süresine
+ geri alınıp dal main'e merge edildi.
 
  28.12.2026 (MAUI Refresh Token Çekirdek Altyapısı — TokenService, TokenRefreshService & AuthHeaderHandler):
  feat/maui-refresh-token dalında çift token saklama ve sessiz yenileme altyapısı kuruldu.
