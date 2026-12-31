@@ -52,7 +52,7 @@ namespace RentACar.MAUI.ViewModels
                     await _dialogService.ShowAlertAsync("Giriş Hatası", result.Message ?? "Giriş işlemi başarısız oldu!");
                     return;
                 }
-                await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration);
+                await _tokenService.SaveTokenAsync(result.Data.Token, result.Data.Expiration, result.Data.RefreshToken, result.Data.RefreshTokenExpiration);
                 await _navigationService.GoBackAsync();
 
             }

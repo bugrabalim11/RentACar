@@ -33,6 +33,7 @@ namespace RentACar.MAUI
             builder.Services.AddApiClient<ICustomerService, CustomerService>();
             builder.Services.AddApiClient<IContactInfoService, ContactInfoService>(requiresAuth: false);
             builder.Services.AddApiClient<IContactMessageService, ContactMessageService>(requiresAuth: false);
+            builder.Services.AddApiClient<ITokenRefreshService, TokenRefreshService>(requiresAuth: false);
 
             builder.Services.AddTransient<AuthHeaderHandler>();
             builder.Services.AddTransient<LoginViewModel>();
